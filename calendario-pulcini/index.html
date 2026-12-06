@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendario Pulcini</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festosa ma ordinata, come il tabellone di un torneo giovanile
+   IDEA: il tabellone segnapunti a bordo campo, due campi affiancati
+   PICTURE: il calendario stesso, a righe con orari grandi e punteggi da tabellone
+   COLOUR and TYPE: verde prato profondo, gesso bianco, giallo cartellino; Barlow Condensed + Barlow
+   LAYOUT: testata, calendario a due campi, poi classifica e fase finale */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f1,#0d1a12);--ink:light-dark(#10241a,#e8f0ea);--mute:light-dark(#56685d,#9fb3a6);
+--pitch:#146c3c;--pitch2:#0f5a31;--chalk:#ffffff;--acc:#ffd23f;--card:light-dark(#ffffff,#13261a);--line:light-dark(#dfe6dc,#22382a);--win:light-dark(#146c3c,#7fd6a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.t,.sc,.tm{font-family:"Barlow Condensed",Barlow,sans-serif}
+header{background:var(--pitch);color:var(--chalk);padding:28px max(5vw,16px) 22px;background-image:repeating-linear-gradient(90deg,transparent 0 80px,rgba(255,255,255,.05) 80px 160px)}
+.hw{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{margin:0;font-size:clamp(34px,6vw,52px);line-height:1.02;font-weight:800;text-wrap:balance}
+.sub{margin:6px 0 0;font-size:17px;opacity:.9}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,.22);border-radius:999px;padding:6px 14px;font-size:14px}
+.dot{width:9px;height:9px;border-radius:50%;background:#9aa}.dot.on{background:var(--acc)}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h2{font-size:30px;line-height:1.05;margin:0 0 14px;font-weight:700}
+.sched{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.hd,.row{display:grid;grid-template-columns:86px minmax(0,1fr) minmax(0,1fr)}
+.hd{background:var(--pitch2);color:var(--chalk);font:700 18px/1 "Barlow Condensed",sans-serif}
+.hd div{padding:12px 14px}
+.row{border-top:1px solid var(--line)}
+.t{font-size:26px;font-weight:700;padding:12px 14px;color:var(--pitch);white-space:nowrap}
+:root:not([data-theme=light]) .t{color:light-dark(var(--pitch),#7fd6a0)}
+.m{border-left:1px solid var(--line);padding:8px 10px;display:flex;align-items:center}
+.mb{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:6px;border-radius:10px;min-height:44px}
+.mb.ed{cursor:pointer}.mb.ed:hover{background:light-dark(#eef4ec,#1a3223)}
+.mb:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.tm{font-size:18px;font-weight:600;line-height:1.1}.tm.r{text-align:right}
+.tm.w{color:var(--win);font-weight:800}
+.sc{min-width:64px;text-align:center;background:#0b1f14;color:var(--acc);font-size:22px;font-weight:700;border-radius:8px;padding:4px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sc.no{background:transparent;color:var(--mute);border:1px dashed var(--line);font-size:16px}
+.pen{display:block;font-size:12px;color:#fff;opacity:.8;font-family:Barlow,sans-serif}
+.lunch .t{color:var(--mute)}.lunch .m{grid-column:span 2;justify-content:center;font:italic 700 20px "Barlow Condensed",sans-serif;color:var(--mute);background:light-dark(#f1f4ea,#152518)}
+.ko{background:light-dark(#fffbea,#1d2414)}
+.lab{font-size:13px;color:var(--mute);display:block;font-family:Barlow,sans-serif;font-weight:500}
+.empty{color:var(--mute);font-style:italic;padding:6px}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th{background:var(--pitch2);color:var(--chalk);font:700 16px "Barlow Condensed",sans-serif}
+td.n,th.n{text-align:left}td.pts{font-weight:800}
+tr.q td:first-child{box-shadow:inset 4px 0 var(--acc)}
+.note{color:var(--mute);font-size:14px;margin:10px 0 0}
+.mbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.p{background:var(--pitch);color:#fff;border-color:var(--pitch)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+dialog{border:0;border-radius:16px;padding:0;width:min(460px,94vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(5,20,10,.55)}
+.dh{background:var(--pitch);color:#fff;padding:14px 18px;font:700 22px "Barlow Condensed",sans-serif}
+.db{padding:18px;display:grid;gap:14px}
+.sr{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:10px;align-items:center}
+input,select{font:600 16px Barlow,sans-serif;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);width:100%}
+input[type=number]{text-align:center;font-size:22px}
+.da{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.err{color:#c0392b;font-size:14px;min-height:1em;margin:0}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+ .hd{display:none}
+ .row{grid-template-columns:minmax(0,1fr)}
+ .t{font-size:22px;padding:10px 12px 0}
+ .m{border-left:0;padding:4px 8px}
+ .m::before{content:attr(data-c);font-size:12px;color:var(--mute);width:52px;flex:none}
+ .lunch .m{grid-column:auto}.lunch .m::before{content:none}
+ .tm{font-size:16px}.sc{min-width:54px;font-size:19px}
+ table{font-size:14px}th,td{padding:8px 5px}
+}
+@media(prefers-reduced-motion:no-preference){.sc.flash{animation:fl 1.2s}@keyframes fl{0%{background:var(--acc);color:#0b1f14}}}
+</style>
+</head>
+<body>
+<header><div class="hw">
+ <div><h1>Calendario gare · Categoria Pulcini</h1><p class="sub" id="sub">Due campi, sette squadre, girone unico e fase finale</p></div>
+ <span class="badge"><span class="dot" id="dot"></span><span id="stat">Connessione in corso…</span></span>
+</div></header>
+
+<section class="band"><div class="wrap">
+ <div class="mbar" id="mbar" hidden><button class="btn p" id="editSub" type="button">Modifica data e luogo</button><span class="note" style="margin:0">Sei l'organizzatore: tocca una partita per inserire o correggere il risultato.</span></div>
+ <div class="sched" id="sched"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+ <div><h2>Classifica del girone</h2><div id="tab"></div><p class="note">3 punti vittoria, 1 pareggio. A parità contano differenza reti e gol fatti. Le prime quattro (bordo giallo) vanno in semifinale.</p></div>
+ <div><h2>Fase finale</h2><div id="fin"></div></div>
+</div></section>
+
+<dialog id="dlg"><form method="dialog" id="frm">
+ <div class="dh" id="dTitle">Risultato</div>
+ <div class="db">
+  <div id="teamPick" hidden class="sr" style="grid-template-columns:1fr 1fr"><select id="selH" aria-label="Squadra di casa"></select><select id="selA" aria-label="Squadra ospite"></select></div>
+  <div class="sr"><label for="gH" id="lH" class="tm">Casa</label><input id="gH" type="number" min="0" max="99" inputmode="numeric"></div>
+  <div class="sr"><label for="gA" id="lA" class="tm">Ospite</label><input id="gA" type="number" min="0" max="99" inputmode="numeric"></div>
+  <div id="penBox" hidden><span class="lab">In caso di pareggio: rigori</span>
+   <div class="sr" style="grid-template-columns:1fr 1fr;margin-top:6px"><input id="pH" type="number" min="0" max="99" aria-label="Rigori casa" placeholder="Rig. casa"><input id="pA" type="number" min="0" max="99" aria-label="Rigori ospite" placeholder="Rig. ospite"></div></div>
+  <p class="err" id="err"></p>
+  <div class="da"><button class="btn" type="button" id="clr">Cancella risultato</button><span style="display:flex;gap:10px"><button class="btn" type="button" id="cnl">Annulla</button><button class="btn p" type="submit" id="sav">Salva</button></span></div>
+ </div>
+</form></dialog>
+
+<dialog id="dlg2"><form method="dialog" id="frm2">
+ <div class="dh">Data e luogo del torneo</div>
+ <div class="db"><input id="subIn" maxlength="120" placeholder="Es. Domenica 14 dicembre · Campo comunale di Lanusei"><p class="err" id="err2"></p>
+ <div class="da"><span></span><span style="display:flex;gap:10px"><button class="btn" type="button" id="cnl2">Annulla</button><button class="btn p" type="submit">Salva</button></span></div></div>
+</form></dialog>
+
+<script>
+{
+const T={P1:'Puri e Forti 1',P2:'Puri e Forti 2',VI:'Villagrande',TE:'Tertenia',AS:'Acc. Sarrabese',QU:'Quartu',LA:'Lanusei'};
+const S=[
+['09:30',['P1','VI'],['TE','AS']],['10:00',['P2','QU'],['LA','VI']],['10:30',['P1','QU'],['TE','P2']],
+['11:00',['LA','AS'],['VI','QU']],['11:30',['P1','TE'],['LA','QU']],['12:00',['AS','P2'],['VI','TE']],
+['12:30',['LA','P2'],['QU','TE']],['13:00','PAUSA'],['14:00',['AS','P1'],['LA','TE']],
+['14:30',['P1','P2'],['AS','VI']],['15:00',['P2','VI'],null],['15:30',['QU','AS'],['LA','P1']]];
+const G={};let n=0;
+const rows=S.map(([t,a,b])=>{if(a==='PAUSA')return{t,lunch:1};const r={t,c:[a,b].map((x,i)=>{if(!x)return null;const id='g'+String(++n).padStart(2,'0');G[id]={id,h:x[0],a:x[1],t,f:i+1};return id})};return r});
+const KO={sf1:{t:'16:00',f:1,l:'Semifinale 1° vs 4°'},sf2:{t:'16:00',f:2,l:'Semifinale 2° vs 3°'},f12:{t:'16:30',f:1,l:'Finale 1° / 2° posto'},f34:{t:'16:30',f:2,l:'Finale 3° / 4° posto'}};
+let R={},SUB='',db=null,canW=false,cur=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Number.isInteger(v)&&v>=0&&v<100;
+const res=id=>{const r=R[id];return r&&num(r.h)&&num(r.a)?r:null};
+const nm=k=>T[k]||'';
+
+function table(){
+ const s={};for(const k in T)s[k]={k,g:0,v:0,p:0,s:0,gf:0,gs:0,pt:0};
+ for(const id in G){const m=G[id],r=res(id);if(!r)continue;const H=s[m.h],A=s[m.a];
+  H.g++;A.g++;H.gf+=r.h;H.gs+=r.a;A.gf+=r.a;A.gs+=r.h;
+  if(r.h>r.a){H.v++;A.s++;H.pt+=3}else if(r.h<r.a){A.v++;H.s++;A.pt+=3}else{H.p++;A.p++;H.pt++;A.pt++}}
+ return Object.values(s).sort((x,y)=>y.pt-x.pt||(y.gf-y.gs)-(x.gf-x.gs)||y.gf-x.gf||nm(x.k).localeCompare(nm(y.k)));
+}
+function winLose(id,h,a){const r=res(id);if(!r||!h||!a)return[null,null];
+ if(r.h!==r.a)return r.h>r.a?[h,a]:[a,h];
+ if(num(r.ph)&&num(r.pa)&&r.ph!==r.pa)return r.ph>r.pa?[h,a]:[a,h];return[null,null]}
+function koTeams(st){
+ const done=Object.keys(G).every(id=>res(id));const pos=i=>done?st[i].k:null;
+ const o=(id,h,a)=>{const r=R[id]||{};return[T[r.th]?r.th:h,T[r.ta]?r.ta:a]};
+ const K={};K.sf1=o('sf1',pos(0),pos(3));K.sf2=o('sf2',pos(1),pos(2));
+ const w1=winLose('sf1',...K.sf1),w2=winLose('sf2',...K.sf2);
+ K.f12=o('f12',w1[0],w2[0]);K.f34=o('f34',w1[1],w2[1]);return K}
+
+function cell(id,h,a,f,ko){
+ const r=res(id);let wh='',wa='';
+ if(r&&h&&a){const[w]=winLose(id,h,a);if(w===h)wh=' w';if(w===a)wa=' w'}
+ const ph=ko==='sf1'?'1° class.':ko==='sf2'?'2° class.':ko==='f12'?'Vinc. SF1':'Perd. SF1';
+ const pa=ko==='sf1'?'4° class.':ko==='sf2'?'3° class.':ko==='f12'?'Vinc. SF2':'Perd. SF2';
+ const sc=r?`<span class="sc">${r.h} – ${r.a}${num(r.ph)&&num(r.pa)?`<span class="pen">rig. ${r.ph}–${r.pa}</span>`:''}</span>`:'<span class="sc no">– : –</span>';
+ const lab=ko?`<span class="lab">${esc(KO[ko].l)}</span>`:'';
+ return `<div class="m" data-c="Campo ${f}"><button type="button" class="mb${canW?' ed':''}" data-id="${id}" ${canW?'':'tabindex="-1"'} aria-label="Partita ${esc(nm(h)||ph)} contro ${esc(nm(a)||pa)}">
+  <span class="tm${wh}">${lab}${esc(nm(h)||ph)}</span>${sc}<span class="tm r${wa}">${ko?'<span class="lab">&nbsp;</span>':''}${esc(nm(a)||pa)}</span></button></div>`}
+
+let prev={};
+function render(){
+ const st=table(),K=koTeams(st);
+ let h='<div class="hd"><div>Ora</div><div>Campo 1</div><div>Campo 2</div></div>';
+ h+=rows.map(r=>r.lunch?`<div class="row lunch"><div class="t">${r.t}</div><div class="m">Pausa pranzo</div></div>`:
+  `<div class="row"><div class="t">${r.t}</div>${r.c.map((id,i)=>id?cell(id,G[id].h,G[id].a,i+1):`<div class="m" data-c="Campo ${i+1}"><span class="empty">Campo libero</span></div>`).join('')}</div>`).join('');
+ h+=['16:00','16:30'].map(t=>`<div class="row ko"><div class="t">${t}</div>${Object.keys(KO).filter(k=>KO[k].t===t).map(k=>cell(k,...K[k],KO[k].f,k)).join('')}</div>`).join('');
+ $('sched').innerHTML=h;
+ for(const id in R){const k=JSON.stringify(R[id]);if(prev[id]!==undefined&&prev[id]!==k){const e=document.querySelector(`[data-id="${id}"] .sc`);e&&e.classList.add('flash')}}
+ prev=Object.fromEntries(Object.entries(R).map(([k,v])=>[k,JSON.stringify(v)]));
+ const played=Object.keys(G).filter(res).length;
+ $('tab').innerHTML=`<table><thead><tr><th>#</th><th class="n">Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>DR</th><th>Pt</th></tr></thead><tbody>${
+  st.map((s,i)=>`<tr class="${i<4?'q':''}"><td>${i+1}</td><td class="n">${esc(nm(s.k))}</td><td>${s.g}</td><td>${s.v}</td><td>${s.p}</td><td>${s.s}</td><td>${s.gf}</td><td>${s.gs}</td><td>${s.gf-s.gs>0?'+':''}${s.gf-s.gs}</td><td class="pts">${s.pt}</td></tr>`).join('')}</tbody></table>
+  <p class="note">Partite giocate: ${played} di ${Object.keys(G).length}.</p>`;
+ const w12=winLose('f12',...K.f12),w34=winLose('f34',...K.f34);
+ const pod=[[1,w12[0]],[2,w12[1]],[3,w34[0]],[4,w34[1]]];
+ $('fin').innerHTML=`<table><tbody>${pod.map(([p,k])=>`<tr><td class="n" style="width:56px"><b>${p}°</b></td><td class="n">${k?esc(nm(k)):'<span class="empty">da definire</span>'}</td></tr>`).join('')}</tbody></table>
+  <p class="note">Le semifinali si compongono da sole a girone concluso; l'organizzatore può comunque scegliere le squadre a mano.</p>`;
+ $('sub').textContent=SUB||'Due campi, sette squadre, girone unico e fase finale';
+}
+
+function openDlg(id){
+ if(!canW)return;cur=id;const ko=KO[id],r=R[id]||{};
+ const K=koTeams(table());const[h,a]=ko?K[id]:[G[id].h,G[id].a];
+ $('dTitle').textContent=ko?`${ko.l} · ${ko.t}`:`${G[id].t} · Campo ${G[id].f}`;
+ $('teamPick').hidden=!ko;$('penBox').hidden=!ko;
+ if(ko){const opt=v=>'<option value="">Da definire</option>'+Object.keys(T).map(k=>`<option value="${k}"${k===v?' selected':''}>${esc(T[k])}</option>`).join('');
+  $('selH').innerHTML=opt(h);$('selA').innerHTML=opt(a)}
+ const lbl=()=>{$('lH').textContent=nm(ko?$('selH').value:h)||'Casa';$('lA').textContent=nm(ko?$('selA').value:a)||'Ospite'};lbl();
+ $('selH').onchange=$('selA').onchange=lbl;
+ $('gH').value=num(r.h)?r.h:'';$('gA').value=num(r.a)?r.a:'';$('pH').value=num(r.ph)?r.ph:'';$('pA').value=num(r.pa)?r.pa:'';
+ $('err').textContent='';$('dlg').showModal();$('gH').focus();
+}
+const iv=e=>{const v=e.value.trim();return v===''?null:parseInt(v,10)};
+async function save(del){
+ const id=cur,ko=KO[id];let d=null;
+ if(!del){const h=iv($('gH')),a=iv($('gA'));
+  if(!num(h)||!num(a)){$('err').textContent='Inserisci entrambi i gol (0–99).';return}
+  d={h,a,at:Date.now()};
+  if(ko){const ph=iv($('pH')),pa=iv($('pA'));if(h===a&&num(ph)&&num(pa)){d.ph=ph;d.pa=pa}
+   if($('selH').value)d.th=$('selH').value;if($('selA').value)d.ta=$('selA').value}}
+ else if(ko&&($('selH').value||$('selA').value)){d={at:Date.now()};if($('selH').value)d.th=$('selH').value;if($('selA').value)d.ta=$('selA').value}
+ $('sav').disabled=true;
+ try{const ref=db.doc('results/'+id);d?await ref.set(d):await ref.delete();$('dlg').close()}
+ catch(e){$('err').textContent=e&&e.code==='invalid_argument'?'Non hai i permessi per modificare i risultati.':'Salvataggio non riuscito, riprova.'}
+ finally{$('sav').disabled=false}
+}
+$('sched').addEventListener('click',e=>{const b=e.target.closest('.mb');b&&openDlg(b.dataset.id)});
+$('frm').addEventListener('submit',e=>{e.preventDefault();save(false)});
+$('clr').onclick=()=>save(true);$('cnl').onclick=()=>$('dlg').close();
+$('editSub').onclick=()=>{$('subIn').value=SUB;$('err2').textContent='';$('dlg2').showModal()};
+$('cnl2').onclick=()=>$('dlg2').close();
+$('frm2').addEventListener('submit',async e=>{e.preventDefault();
+ try{await db.doc('info/evento').set({sub:$('subIn').value.trim().slice(0,120)});$('dlg2').close()}catch(x){$('err2').textContent='Salvataggio non riuscito.'}});
+
+const status=(t,on)=>{$('stat').textContent=t;$('dot').classList.toggle('on',!!on)};
+render();
+(async()=>{
+ db=await claude.use('db');
+ if(!db){status('Risultati non disponibili (accedi per vederli)');return}
+ const user=await claude.use('user');
+ let cw=null;try{cw=user?await user.canEdit():null}catch(e){}
+ canW=cw===true;$('mbar').hidden=!canW;
+ const tm=setTimeout(()=>status('Risultati non ancora raggiungibili'),10000);
+ db.collection('results').onSnapshot(s=>{
+  R={};s.docs.forEach(d=>{if(d.exists)R[d.id]=d.data()});
+  if(!s.metadata.fromCache){clearTimeout(tm);status('Risultati in diretta',1)}
+  render()},e=>{clearTimeout(tm);status('Aggiornamento interrotto: ricarica la pagina')});
+ db.doc('info/evento').onSnapshot(d=>{SUB=d.exists&&typeof d.data().sub==='string'?d.data().sub:'';render()},()=>{});
+})();
+}
+</script>
+</body>
+</html>
