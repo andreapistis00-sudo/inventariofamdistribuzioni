@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Torneo Tuttigiorni · Pulcini</title>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<style>
+/* VOICE: festosa, da locandina del Torneo Tuttigiorni
+   IDEA: la locandina sul prato che diventa tabellone dei risultati
+   PICTURE: testata d'erba con titolo giallo, stemma Lanusei Calcio e pillole data; poi il calendario
+   COLOUR and TYPE: verde prato, giallo-arancio del titolo, i sette pallini Tuttigiorni; Fredoka + Nunito + Caveat Brush
+   LAYOUT: locandina in testa, calendario a due campi, classifica e fase finale, fila di pallini in fondo */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f7ef,#0c1a10);--ink:light-dark(#13261a,#eaf3ec);--mute:light-dark(#56685d,#a3b8a9);
+--pitch:#2f7d2c;--pitch2:#256b24;--chalk:#ffffff;--acc:#ffc23a;--card:light-dark(#ffffff,#13261a);--line:light-dark(#dde7d8,#24402b);--win:light-dark(#2f7d2c,#8ddc8a);
+--c1:#2f8fd8;--c2:#f6b92b;--c3:#2fb7a6;--c4:#f07a2a;--c5:#6dbf3f;--c6:#7a58b0;--c7:#e2384b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.t,.sc,.tm{font-family:Fredoka,Nunito,sans-serif}
+header{color:var(--chalk);padding:clamp(26px,4vw,52px) max(5vw,16px) 0;position:relative;overflow:hidden;
+ background:radial-gradient(120% 80% at 70% 10%,#7cbf4a 0,transparent 60%),radial-gradient(90% 70% at 10% 100%,#1d5a1c 0,transparent 70%),
+ repeating-linear-gradient(100deg,rgba(255,255,255,.04) 0 3px,transparent 3px 9px),linear-gradient(170deg,#4f9a33,#2b6f24 60%,#1f561b)}
+.hw{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 36px;align-items:center}
+h1{margin:0;font:700 clamp(44px,8vw,84px)/.95 Fredoka,sans-serif;color:var(--acc);text-transform:uppercase;letter-spacing:.5px;text-shadow:0 3px 0 rgba(0,0,0,.18),0 8px 24px rgba(0,0,0,.25)}
+.scr{font:clamp(24px,3.2vw,34px)/1.1 "Caveat Brush",cursive;color:#fff;margin:10px 0 18px;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+.pills{display:grid;gap:12px;margin:0 0 18px}
+.pill{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.date{background:var(--acc);color:#fff;border-radius:12px;padding:6px 16px;font:700 22px/1.05 Fredoka,sans-serif;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.15);text-shadow:0 1px 2px rgba(150,90,0,.5)}
+.date small{display:block;font-size:15px}
+.cat{font:700 26px/1 Fredoka,sans-serif;text-transform:uppercase;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+.loc{display:flex;align-items:center;gap:10px;font:700 clamp(20px,2.6vw,28px)/1.1 Fredoka,sans-serif;margin:4px 0 18px;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+.loc svg{width:30px;height:38px;flex:none}
+.crest{width:clamp(150px,22vw,250px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e9efe6 70%,#cfd9cc);display:grid;place-items:center;box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 -8px 18px rgba(0,0,0,.12)}
+.crest svg{width:66%;height:auto}
+.dots{display:flex;justify-content:center;gap:clamp(10px,3vw,34px);padding:10px 0 18px;max-width:1240px;margin:0 auto}
+.dots i{width:clamp(22px,4vw,40px);aspect-ratio:1;border-radius:50%;display:block}
+.dots i:nth-child(1){background:var(--c1)}.dots i:nth-child(2){background:var(--c2)}.dots i:nth-child(3){background:var(--c3)}.dots i:nth-child(4){background:var(--c4)}.dots i:nth-child(5){background:var(--c5)}.dots i:nth-child(6){background:var(--c6)}.dots i:nth-child(7){background:var(--c7)}
+footer{background:var(--pitch2);color:#fff;text-align:center;padding:14px 16px 4px;font:600 15px Nunito,sans-serif}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,.25);border-radius:999px;padding:6px 14px;font-size:14px;margin-bottom:22px}
+@media(max-width:640px){.hw{grid-template-columns:minmax(0,1fr)}.crest{grid-row:1;justify-self:center;width:130px}}
+.dot{width:9px;height:9px;border-radius:50%;background:#9aa}.dot.on{background:var(--acc)}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h2{font-size:30px;line-height:1.05;margin:0 0 14px;font-weight:700}
+.sched{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.hd,.row{display:grid;grid-template-columns:86px minmax(0,1fr) minmax(0,1fr)}
+.hd{background:var(--pitch2);color:var(--chalk);font:700 18px/1 Fredoka,sans-serif}
+.hd div{padding:12px 14px}
+.row{border-top:1px solid var(--line)}
+.t{font-size:26px;font-weight:700;padding:12px 14px;color:var(--pitch);white-space:nowrap}
+:root:not([data-theme=light]) .t{color:light-dark(var(--pitch),#7fd6a0)}
+.m{border-left:1px solid var(--line);padding:8px 10px;display:flex;align-items:center}
+.mb{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:6px;border-radius:10px;min-height:44px}
+.mb.ed{cursor:pointer}.mb.ed:hover{background:light-dark(#eef4ec,#1a3223)}
+.mb:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.tm{font-size:18px;font-weight:600;line-height:1.1}.tm.r{text-align:right}
+.tm.w{color:var(--win);font-weight:800}
+.sc{min-width:64px;text-align:center;background:#173d1a;color:var(--acc);font-size:22px;font-weight:700;border-radius:8px;padding:4px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sc.no{background:transparent;color:var(--mute);border:1px dashed var(--line);font-size:16px}
+.pen{display:block;font-size:12px;color:#fff;opacity:.8;font-family:Nunito,sans-serif}
+.lunch .t{color:var(--mute)}.lunch .m{grid-column:span 2;justify-content:center;font:italic 700 20px Fredoka,sans-serif;color:var(--mute);background:light-dark(#f1f4ea,#152518)}
+.ko{background:light-dark(#fffbea,#1d2414)}
+.lab{font-size:13px;color:var(--mute);display:block;font-family:Nunito,sans-serif;font-weight:500}
+.empty{color:var(--mute);font-style:italic;padding:6px}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th{background:var(--pitch2);color:var(--chalk);font:700 16px Fredoka,sans-serif}
+td.n,th.n{text-align:left}td.pts{font-weight:800}
+tr.q td:first-child{box-shadow:inset 4px 0 var(--acc)}
+.note{color:var(--mute);font-size:14px;margin:10px 0 0}
+.mbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.btn{font:600 16px Nunito,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.p{background:var(--pitch);color:#fff;border-color:var(--pitch)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+dialog{border:0;border-radius:16px;padding:0;width:min(460px,94vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(5,20,10,.55)}
+.dh{background:var(--pitch);color:#fff;padding:14px 18px;font:700 22px Fredoka,sans-serif}
+.db{padding:18px;display:grid;gap:14px}
+.sr{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:10px;align-items:center}
+input,select{font:600 16px Nunito,sans-serif;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);width:100%}
+input[type=number]{text-align:center;font-size:22px}
+.da{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.err{color:#c0392b;font-size:14px;min-height:1em;margin:0}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+ .hd{display:none}
+ .row{grid-template-columns:minmax(0,1fr)}
+ .t{font-size:22px;padding:10px 12px 0}
+ .m{border-left:0;padding:4px 8px}
+ .m::before{content:attr(data-c);font-size:12px;color:var(--mute);width:52px;flex:none}
+ .lunch .m{grid-column:auto}.lunch .m::before{content:none}
+ .tm{font-size:16px}.sc{min-width:54px;font-size:19px}
+ table{font-size:14px}th,td{padding:8px 5px}
+}
+@media(prefers-reduced-motion:no-preference){.sc.flash{animation:fl 1.2s}@keyframes fl{0%{background:var(--acc);color:#0b1f14}}}
+
+/* ===== Modalità TV ===== */
+#tv{display:none}
+body.tvm>header,body.tvm>section,body.tvm>footer{display:none}
+body.tvm{overflow:hidden;background:#1d4f1b}
+body.tvm #tv{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;width:100vw;color:#fff;font-size:min(1.95vh,1.08vw);padding:1.2em 1.6em .6em;gap:1em;
+ background:radial-gradient(110% 70% at 80% 0,#5fa83a 0,transparent 60%),repeating-linear-gradient(100deg,rgba(255,255,255,.035) 0 3px,transparent 3px 9px),linear-gradient(170deg,#3f8a2c,#225f1f 60%,#183f15)}
+.tvtop{display:flex;align-items:center;gap:1.2em}
+.tvtop .mini{width:4.2em;height:4.2em;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 .3em .8em rgba(0,0,0,.3)}
+.tvtop .mini svg{width:62%}
+.tvt{font:700 3.1em/1 Fredoka,sans-serif;color:var(--acc);text-transform:uppercase;text-shadow:0 .06em 0 rgba(0,0,0,.2)}
+.tvt span{color:#fff;font-size:.6em;margin-left:.4em}
+.tvl{font:700 1.4em Fredoka,sans-serif;opacity:.95}
+.tvclk{margin-left:auto;font:700 2.8em/1 Fredoka,sans-serif;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.28);border-radius:.3em;padding:.12em .4em}
+.tvlive{display:flex;align-items:center;gap:.4em;font:700 1.1em Nunito,sans-serif}
+.tvlive .dot{width:.8em;height:.8em}
+.tvx{background:rgba(0,0,0,.25);color:#fff;border:0;border-radius:.5em;font:600 1em Nunito,sans-serif;padding:.5em .9em;cursor:pointer;opacity:.55}
+.tvx:hover,.tvx:focus-visible{opacity:1}
+.tvg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.95fr);gap:1.2em;min-height:0}
+.tvc{background:rgba(0,0,0,.24);border-radius:1em;padding:1em 1.1em;display:flex;flex-direction:column;gap:.55em;min-height:0;overflow:hidden}
+.tvc h3{margin:0;font:700 1.55em/1 Fredoka,sans-serif;color:var(--acc);text-transform:uppercase;letter-spacing:.03em}
+.tvc h3 small{color:#fff;font-size:.7em;margin-left:.4em;text-transform:none}
+.nowm{background:#fff;color:#13261a;border-radius:.8em;padding:.5em .9em;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.6em;align-items:center;box-shadow:0 .3em .9em rgba(0,0,0,.25)}
+.nowm .cp{grid-column:1/-1;font:700 .95em Nunito,sans-serif;color:#2f7d2c;text-transform:uppercase;letter-spacing:.04em}
+.nowm .tn{font:700 1.5em/1.05 Fredoka,sans-serif}.nowm .tn.r{text-align:right}
+.nowm .bs{font:700 2.5em/1 Fredoka,sans-serif;background:#173d1a;color:var(--acc);border-radius:.18em;padding:.06em .3em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nowm .bs.no{background:#eef3ea;color:#8aa08f}
+.nowm .pn{grid-column:1/-1;text-align:center;font-size:.95em;color:#56685d;margin-top:-.3em}
+.nxt{display:grid;gap:.3em}
+.nxr{display:grid;grid-template-columns:4.3em minmax(0,1fr);gap:.5em;font:600 1.15em/1.2 Nunito,sans-serif;background:rgba(255,255,255,.1);border-radius:.5em;padding:.35em .6em}
+.nxr b{font-family:Fredoka,sans-serif;color:var(--acc)}
+.tvtab{width:100%;border-collapse:collapse;background:none;border:0;font-size:1.25em}
+.tvtab th{background:none;color:rgba(255,255,255,.75);font:700 .8em Nunito,sans-serif;border-bottom:2px solid rgba(255,255,255,.25);padding:.35em .3em;text-align:right}
+.tvtab td{color:#fff;border-bottom:1px solid rgba(255,255,255,.14);padding:.62em .3em;text-align:right;font-variant-numeric:tabular-nums}
+.tvtab td.n,.tvtab th.n{text-align:left}
+.tvtab td.n{font:700 1.08em Fredoka,sans-serif;white-space:nowrap}
+.tvtab td.pts{font:700 1.3em Fredoka,sans-serif;color:var(--acc)}
+.tvtab tr.q td:first-child{box-shadow:inset .3em 0 var(--acc)}
+.tvtab td:first-child{padding-left:.6em;font-weight:800}
+.tvnote{font-size:.95em;opacity:.8;margin:auto 0 0}
+.allr{display:grid;grid-template-columns:3.3em minmax(0,1fr);gap:.1em .5em;padding:.25em .4em;border-radius:.45em;font-size:.98em;line-height:1.25}
+.allr.cur{background:rgba(255,194,58,.25);outline:2px solid var(--acc)}
+.allr>b{grid-row:span 2;font:700 1.1em Fredoka,sans-serif;color:var(--acc);align-self:center}
+.allm{display:grid;grid-template-columns:minmax(0,1fr) 3.4em minmax(0,1fr);gap:.4em;align-items:center}
+.allm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.allm span:last-child{text-align:right}
+.allm i{font-style:normal;text-align:center;font:700 1em Fredoka,sans-serif;background:#173d1a;color:var(--acc);border-radius:.25em;font-variant-numeric:tabular-nums}
+.allm i.no{background:none;color:rgba(255,255,255,.4)}
+.allm .w{font-weight:800;color:#fff}.allm span{color:rgba(255,255,255,.88)}
+.alll{font:italic 700 .9em Fredoka,sans-serif;opacity:.6;text-align:center;padding:.1em}
+.kor{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15em .5em;align-items:center;background:rgba(255,255,255,.1);border-radius:.5em;padding:.35em .6em;font:700 1.02em/1.15 Fredoka,sans-serif}.kor>span:not(.lb){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kor .lb{grid-column:1/-1;font:700 .72em Nunito,sans-serif;color:var(--acc);text-transform:uppercase}
+.kor .r{text-align:left}.kor i{font-style:normal;background:#173d1a;color:var(--acc);border-radius:.2em;padding:0 .35em;white-space:nowrap}.kor i.no{background:none;color:rgba(255,255,255,.45)}
+.kor .ph{opacity:.6;font-weight:600}
+.podi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4em}
+.podi div{background:#fff;color:#13261a;border-radius:.6em;padding:.5em;text-align:center;font:700 1.05em/1.1 Fredoka,sans-serif}
+.podi div b{display:block;font-size:1.6em;color:#f07a2a}
+body.tvm .dots{padding:0;gap:2.5em}body.tvm .dots i{width:1.6em}
+.tvbtn{margin-left:10px;background:var(--acc);color:#13261a;border:0;border-radius:999px;font:700 15px Fredoka,sans-serif;padding:8px 16px;min-height:40px;cursor:pointer;vertical-align:top}
+@media(prefers-reduced-motion:no-preference){.nowm .bs.flash,.allm i.flash{animation:fl 1.2s}}
+</style>
+</head>
+<body>
+<header><div class="hw">
+ <div>
+  <h1>Torneo Tuttigiorni</h1>
+  <p class="scr">Due giornate di calcio giovanile · Calendario e risultati</p>
+  <div class="pills"><div class="pill"><span class="date">7 DICEMBRE<small>ore 9:00</small></span><span class="cat">Categoria<br>Pulcini</span></div></div>
+  <div class="loc"><svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1C6 1 1.5 5.6 1.5 11.4 1.5 19 12 29 12 29s10.5-10 10.5-17.6C22.5 5.6 18 1 12 1z" fill="#fff"/><circle cx="12" cy="11.5" r="4.2" fill="#2f7d2c"/></svg><span id="sub">Campo Lixius, Lanusei</span></div>
+  <span class="badge"><span class="dot" id="dot"></span><span id="stat">Connessione in corso…</span></span><button class="tvbtn" id="tvGo" type="button">Modalità TV</button>
+ </div>
+ <div class="crest"><svg viewBox="0 0 100 120" role="img" aria-label="Stemma ASD Lanusei Calcio"><defs><clipPath id="sh"><path d="M50 7 L91 18 V58 C91 86 72 103 50 113 C28 103 9 86 9 58 V18 Z"/></clipPath></defs>
+<path d="M50 3 L95 15 V58 C95 89 74 107 50 118 C26 107 5 89 5 58 V15 Z" fill="#1f7a34"/>
+<g clip-path="url(#sh)"><rect width="100" height="120" fill="#fff"/><rect width="100" height="44" fill="#1f7a34"/>
+<g transform="rotate(-35 50 80)"><rect x="-20" y="52" width="140" height="13" fill="#1f7a34"/><rect x="-20" y="65" width="140" height="13" fill="#fff"/><rect x="-20" y="78" width="140" height="13" fill="#d7263d"/><rect x="-20" y="91" width="140" height="13" fill="#fff"/><rect x="-20" y="104" width="140" height="13" fill="#1f7a34"/><rect x="-20" y="117" width="140" height="13" fill="#d7263d"/></g></g>
+<text x="50" y="33" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="20" fill="#fff">ASD</text>
+<rect x="3" y="43" width="94" height="22" rx="3" fill="#fff" stroke="#1f7a34" stroke-width="2"/>
+<text x="50" y="54" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="11" fill="#1f7a34">LANUSEI</text>
+<text x="50" y="62.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="7" fill="#d7263d" letter-spacing="1.5">CALCIO</text></svg></div>
+</div>
+<div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></header>
+
+<section class="band"><div class="wrap">
+ <div class="mbar" id="mbar" hidden><button class="btn p" id="editSub" type="button">Modifica luogo</button><span class="note" style="margin:0">Tocca una partita per inserire o correggere il risultato (serve il PIN organizzatore).</span></div>
+ <div class="sched" id="sched"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+ <div><h2>Classifica del girone</h2><div id="tab"></div><p class="note">3 punti vittoria, 1 pareggio. A parità contano differenza reti e gol fatti. Le prime quattro (bordo giallo) vanno in semifinale.</p></div>
+ <div><h2>Fase finale</h2><div id="fin"></div></div>
+</div></section>
+
+<footer>Torneo Tuttigiorni · ASD Lanusei Calcio<div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></footer>
+
+<div id="tv" aria-live="polite">
+ <div class="tvtop"><div class="mini"><svg viewBox="0 0 100 120" role="img" aria-label="Stemma ASD Lanusei Calcio"><defs><clipPath id="sh2"><path d="M50 7 L91 18 V58 C91 86 72 103 50 113 C28 103 9 86 9 58 V18 Z"/></clipPath></defs>
+<path d="M50 3 L95 15 V58 C95 89 74 107 50 118 C26 107 5 89 5 58 V15 Z" fill="#1f7a34"/>
+<g clip-path="url(#sh2)"><rect width="100" height="120" fill="#fff"/><rect width="100" height="44" fill="#1f7a34"/>
+<g transform="rotate(-35 50 80)"><rect x="-20" y="52" width="140" height="13" fill="#1f7a34"/><rect x="-20" y="65" width="140" height="13" fill="#fff"/><rect x="-20" y="78" width="140" height="13" fill="#d7263d"/><rect x="-20" y="91" width="140" height="13" fill="#fff"/><rect x="-20" y="104" width="140" height="13" fill="#1f7a34"/><rect x="-20" y="117" width="140" height="13" fill="#d7263d"/></g></g>
+<text x="50" y="33" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="20" fill="#fff">ASD</text>
+<rect x="3" y="43" width="94" height="22" rx="3" fill="#fff" stroke="#1f7a34" stroke-width="2"/>
+<text x="50" y="54" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="11" fill="#1f7a34">LANUSEI</text>
+<text x="50" y="62.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="7" fill="#d7263d" letter-spacing="1.5">CALCIO</text></svg></div>
+  <div><div class="tvt">Torneo Tuttigiorni<span>Pulcini · 7 dicembre</span></div><div class="tvl" id="tvLoc"></div></div>
+  <div class="tvclk" id="tvClk"></div><div class="tvlive"><span class="dot" id="tvDot"></span><span id="tvStat"></span></div>
+  <button class="tvx" id="tvExit" type="button">Esci dalla TV</button></div>
+ <div class="tvg">
+  <section class="tvc"><h3 id="tvNowH">In campo ora</h3><div id="tvNow" style="display:grid;gap:.6em"></div><h3>A seguire</h3><div class="nxt" id="tvNext"></div><h3>Fase finale</h3><div id="tvKo" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4em"></div></section>
+  <section class="tvc"><h3>Classifica</h3><div id="tvTab"></div><p class="tvnote" id="tvPl"></p></section>
+  <section class="tvc"><h3>Risultati del girone</h3><div id="tvAll" style="display:grid;gap:.2em"></div></section>
+ </div>
+ <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="frm">
+ <div class="dh" id="dTitle">Risultato</div>
+ <div class="db">
+  <div id="teamPick" hidden class="sr" style="grid-template-columns:1fr 1fr"><select id="selH" aria-label="Squadra di casa"></select><select id="selA" aria-label="Squadra ospite"></select></div>
+  <div class="sr"><label for="gH" id="lH" class="tm">Casa</label><input id="gH" type="number" min="0" max="99" inputmode="numeric"></div>
+  <div class="sr"><label for="gA" id="lA" class="tm">Ospite</label><input id="gA" type="number" min="0" max="99" inputmode="numeric"></div>
+  <div id="penBox" hidden><span class="lab">In caso di pareggio: rigori</span>
+   <div class="sr" style="grid-template-columns:1fr 1fr;margin-top:6px"><input id="pH" type="number" min="0" max="99" aria-label="Rigori casa" placeholder="Rig. casa"><input id="pA" type="number" min="0" max="99" aria-label="Rigori ospite" placeholder="Rig. ospite"></div></div>
+  <div id="pinBox"><span class="lab">PIN organizzatore (lo vedi nella finestra del programma sul computer)</span><input id="pinIn" inputmode="numeric" maxlength="8" autocomplete="off" style="margin-top:6px"></div>
+  <p class="err" id="err"></p>
+  <div class="da"><button class="btn" type="button" id="clr">Cancella risultato</button><span style="display:flex;gap:10px"><button class="btn" type="button" id="cnl">Annulla</button><button class="btn p" type="submit" id="sav">Salva</button></span></div>
+ </div>
+</form></dialog>
+
+<dialog id="dlg2"><form method="dialog" id="frm2">
+ <div class="dh">Luogo del torneo</div>
+ <div class="db"><input id="subIn" maxlength="120" placeholder="Es. Campo Lixius, Lanusei"><div id="pinBox2"><span class="lab">PIN organizzatore</span><input id="pinIn2" inputmode="numeric" maxlength="8" autocomplete="off" style="margin-top:6px"></div><p class="err" id="err2"></p>
+ <div class="da"><span></span><span style="display:flex;gap:10px"><button class="btn" type="button" id="cnl2">Annulla</button><button class="btn p" type="submit">Salva</button></span></div></div>
+</form></dialog>
+
+<script>
+{
+const T={P1:'Puri e Forti 1',P2:'Puri e Forti 2',VI:'Villagrande',TE:'Tertenia',AS:'Acc. Sarrabese',QU:'Quartu',LA:'Lanusei'};
+const S=[
+['09:30',['P1','VI'],['TE','AS']],['10:00',['P2','QU'],['LA','VI']],['10:30',['P1','QU'],['TE','P2']],
+['11:00',['LA','AS'],['VI','QU']],['11:30',['P1','TE'],['LA','QU']],['12:00',['AS','P2'],['VI','TE']],
+['12:30',['LA','P2'],['QU','TE']],['13:00','PAUSA'],['14:00',['AS','P1'],['LA','TE']],
+['14:30',['P1','P2'],['AS','VI']],['15:00',['P2','VI'],null],['15:30',['QU','AS'],['LA','P1']]];
+const G={};let n=0;
+const rows=S.map(([t,a,b])=>{if(a==='PAUSA')return{t,lunch:1};const r={t,c:[a,b].map((x,i)=>{if(!x)return null;const id='g'+String(++n).padStart(2,'0');G[id]={id,h:x[0],a:x[1],t,f:i+1};return id})};return r});
+const KO={sf1:{t:'16:00',f:1,l:'Semifinale 1° vs 4°'},sf2:{t:'16:00',f:2,l:'Semifinale 2° vs 3°'},f12:{t:'16:30',f:1,l:'Finale 1° / 2° posto'},f34:{t:'16:30',f:2,l:'Finale 3° / 4° posto'}};
+let R={},SUB='',db=null,canW=false,cur=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Number.isInteger(v)&&v>=0&&v<100;
+const res=id=>{const r=R[id];return r&&num(r.h)&&num(r.a)?r:null};
+const nm=k=>T[k]||'';
+
+function table(){
+ const s={};for(const k in T)s[k]={k,g:0,v:0,p:0,s:0,gf:0,gs:0,pt:0};
+ for(const id in G){const m=G[id],r=res(id);if(!r)continue;const H=s[m.h],A=s[m.a];
+  H.g++;A.g++;H.gf+=r.h;H.gs+=r.a;A.gf+=r.a;A.gs+=r.h;
+  if(r.h>r.a){H.v++;A.s++;H.pt+=3}else if(r.h<r.a){A.v++;H.s++;A.pt+=3}else{H.p++;A.p++;H.pt++;A.pt++}}
+ return Object.values(s).sort((x,y)=>y.pt-x.pt||(y.gf-y.gs)-(x.gf-x.gs)||y.gf-x.gf||nm(x.k).localeCompare(nm(y.k)));
+}
+function winLose(id,h,a){const r=res(id);if(!r||!h||!a)return[null,null];
+ if(r.h!==r.a)return r.h>r.a?[h,a]:[a,h];
+ if(num(r.ph)&&num(r.pa)&&r.ph!==r.pa)return r.ph>r.pa?[h,a]:[a,h];return[null,null]}
+function koTeams(st){
+ const done=Object.keys(G).every(id=>res(id));const pos=i=>done?st[i].k:null;
+ const o=(id,h,a)=>{const r=R[id]||{};return[T[r.th]?r.th:h,T[r.ta]?r.ta:a]};
+ const K={};K.sf1=o('sf1',pos(0),pos(3));K.sf2=o('sf2',pos(1),pos(2));
+ const w1=winLose('sf1',...K.sf1),w2=winLose('sf2',...K.sf2);
+ K.f12=o('f12',w1[0],w2[0]);K.f34=o('f34',w1[1],w2[1]);return K}
+
+function cell(id,h,a,f,ko){
+ const r=res(id);let wh='',wa='';
+ if(r&&h&&a){const[w]=winLose(id,h,a);if(w===h)wh=' w';if(w===a)wa=' w'}
+ const ph=ko==='sf1'?'1° class.':ko==='sf2'?'2° class.':ko==='f12'?'Vinc. SF1':'Perd. SF1';
+ const pa=ko==='sf1'?'4° class.':ko==='sf2'?'3° class.':ko==='f12'?'Vinc. SF2':'Perd. SF2';
+ const sc=r?`<span class="sc">${r.h} – ${r.a}${num(r.ph)&&num(r.pa)?`<span class="pen">rig. ${r.ph}–${r.pa}</span>`:''}</span>`:'<span class="sc no">– : –</span>';
+ const lab=ko?`<span class="lab">${esc(KO[ko].l)}</span>`:'';
+ return `<div class="m" data-c="Campo ${f}"><button type="button" class="mb${canW?' ed':''}" data-id="${id}" ${canW?'':'tabindex="-1"'} aria-label="Partita ${esc(nm(h)||ph)} contro ${esc(nm(a)||pa)}">
+  <span class="tm${wh}">${lab}${esc(nm(h)||ph)}</span>${sc}<span class="tm r${wa}">${ko?'<span class="lab">&nbsp;</span>':''}${esc(nm(a)||pa)}</span></button></div>`}
+
+let prev={};
+function render(){
+ const st=table(),K=koTeams(st);
+ let h='<div class="hd"><div>Ora</div><div>Campo 1</div><div>Campo 2</div></div>';
+ h+=rows.map(r=>r.lunch?`<div class="row lunch"><div class="t">${r.t}</div><div class="m">Pausa pranzo</div></div>`:
+  `<div class="row"><div class="t">${r.t}</div>${r.c.map((id,i)=>id?cell(id,G[id].h,G[id].a,i+1):`<div class="m" data-c="Campo ${i+1}"><span class="empty">Campo libero</span></div>`).join('')}</div>`).join('');
+ h+=['16:00','16:30'].map(t=>`<div class="row ko"><div class="t">${t}</div>${Object.keys(KO).filter(k=>KO[k].t===t).map(k=>cell(k,...K[k],KO[k].f,k)).join('')}</div>`).join('');
+ $('sched').innerHTML=h;
+ for(const id in R){const k=JSON.stringify(R[id]);if(prev[id]!==undefined&&prev[id]!==k){const e=document.querySelector(`[data-id="${id}"] .sc`);e&&e.classList.add('flash')}}
+ prev=Object.fromEntries(Object.entries(R).map(([k,v])=>[k,JSON.stringify(v)]));
+ const played=Object.keys(G).filter(res).length;
+ $('tab').innerHTML=`<table><thead><tr><th>#</th><th class="n">Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>DR</th><th>Pt</th></tr></thead><tbody>${
+  st.map((s,i)=>`<tr class="${i<4?'q':''}"><td>${i+1}</td><td class="n">${esc(nm(s.k))}</td><td>${s.g}</td><td>${s.v}</td><td>${s.p}</td><td>${s.s}</td><td>${s.gf}</td><td>${s.gs}</td><td>${s.gf-s.gs>0?'+':''}${s.gf-s.gs}</td><td class="pts">${s.pt}</td></tr>`).join('')}</tbody></table>
+  <p class="note">Partite giocate: ${played} di ${Object.keys(G).length}.</p>`;
+ const w12=winLose('f12',...K.f12),w34=winLose('f34',...K.f34);
+ const pod=[[1,w12[0]],[2,w12[1]],[3,w34[0]],[4,w34[1]]];
+ $('fin').innerHTML=`<table><tbody>${pod.map(([p,k])=>`<tr><td class="n" style="width:56px"><b>${p}°</b></td><td class="n">${k?esc(nm(k)):'<span class="empty">da definire</span>'}</td></tr>`).join('')}</tbody></table>
+  <p class="note">Le semifinali si compongono da sole a girone concluso; l'organizzatore può comunque scegliere le squadre a mano.</p>`;
+ $('sub').textContent=SUB||'Campo Lixius, Lanusei';
+ renderTV(st,K);
+}
+
+function openDlg(id){
+ if(!canW)return;cur=id;const ko=KO[id],r=R[id]||{};
+ const K=koTeams(table());const[h,a]=ko?K[id]:[G[id].h,G[id].a];
+ $('dTitle').textContent=ko?`${ko.l} · ${ko.t}`:`${G[id].t} · Campo ${G[id].f}`;
+ $('teamPick').hidden=!ko;$('penBox').hidden=!ko;
+ if(ko){const opt=v=>'<option value="">Da definire</option>'+Object.keys(T).map(k=>`<option value="${k}"${k===v?' selected':''}>${esc(T[k])}</option>`).join('');
+  $('selH').innerHTML=opt(h);$('selA').innerHTML=opt(a)}
+ const lbl=()=>{$('lH').textContent=nm(ko?$('selH').value:h)||'Casa';$('lA').textContent=nm(ko?$('selA').value:a)||'Ospite'};lbl();
+ $('selH').onchange=$('selA').onchange=lbl;
+ $('gH').value=num(r.h)?r.h:'';$('gA').value=num(r.a)?r.a:'';$('pH').value=num(r.ph)?r.ph:'';$('pA').value=num(r.pa)?r.pa:'';
+ $('err').textContent='';pinUI();$('pinIn').value='';$('dlg').showModal();$('gH').focus();
+}
+
+const PK='torneo-pin';
+const getPin=()=>{try{return localStorage.getItem(PK)||''}catch(e){return ''}};
+const setPin=v=>{try{v?localStorage.setItem(PK,v):localStorage.removeItem(PK)}catch(e){}};
+function pinUI(){const has=!!getPin();$('pinBox').hidden=has;$('pinBox2').hidden=has}
+async function api(path,body,pinEl){
+ const typed=pinEl&&pinEl.value.trim();const pin=typed||getPin();
+ const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Pin':pin},body:JSON.stringify(body)});
+ if(r.status===403){setPin('');pinUI();const e=new Error('pin');throw e}
+ if(!r.ok)throw new Error('ko');
+ if(typed)setPin(typed);pinUI();ver=-1;
+}
+const iv=e=>{const v=e.value.trim();return v===''?null:parseInt(v,10)};
+async function save(del){
+ const id=cur,ko=KO[id];let d=null;
+ if(!del){const h=iv($('gH')),a=iv($('gA'));
+  if(!num(h)||!num(a)){$('err').textContent='Inserisci entrambi i gol (0–99).';return}
+  d={h,a,at:Date.now()};
+  if(ko){const ph=iv($('pH')),pa=iv($('pA'));if(h===a&&num(ph)&&num(pa)){d.ph=ph;d.pa=pa}
+   if($('selH').value)d.th=$('selH').value;if($('selA').value)d.ta=$('selA').value}}
+ else if(ko&&($('selH').value||$('selA').value)){d={at:Date.now()};if($('selH').value)d.th=$('selH').value;if($('selA').value)d.ta=$('selA').value}
+ $('sav').disabled=true;
+ try{await api('/api/result',{id,data:d},$('pinIn'));$('dlg').close()}
+ catch(e){$('err').textContent=e&&e.message==='pin'?'PIN errato: scrivi il PIN che vedi nella finestra del programma.':'Salvataggio non riuscito: controlla di essere collegato al Wi-Fi del torneo.'}
+ finally{$('sav').disabled=false}
+}
+$('sched').addEventListener('click',e=>{const b=e.target.closest('.mb');b&&openDlg(b.dataset.id)});
+$('frm').addEventListener('submit',e=>{e.preventDefault();save(false)});
+$('clr').onclick=()=>save(true);$('cnl').onclick=()=>$('dlg').close();
+$('editSub').onclick=()=>{$('subIn').value=SUB;$('err2').textContent='';pinUI();$('pinIn2').value='';$('dlg2').showModal()};
+$('cnl2').onclick=()=>$('dlg2').close();
+$('frm2').addEventListener('submit',async e=>{e.preventDefault();
+ try{await api('/api/info',{sub:$('subIn').value.trim().slice(0,120)},$('pinIn2'));$('dlg2').close()}catch(x){$('err2').textContent=x&&x.message==='pin'?'PIN errato.':'Salvataggio non riuscito.'}});
+
+
+// ===== Modalità TV =====
+const PH={sf1:['1° class.','4° class.'],sf2:['2° class.','3° class.'],f12:['Vinc. SF1','Vinc. SF2'],f34:['Perd. SF1','Perd. SF2']};
+const slots=rows.filter(r=>!r.lunch).map(r=>({t:r.t,ids:r.c.filter(Boolean)})).concat([{t:'16:00',ids:['sf1','sf2']},{t:'16:30',ids:['f12','f34']}]);
+const teamsOf=(id,K)=>G[id]?[G[id].h,G[id].a]:K[id];
+const lab2=(id,k,i)=>nm(k)||(PH[id]?PH[id][i]:'');
+const scTxt=r=>r?`${r.h} – ${r.a}`:'– : –';
+let tvPrev={};
+function renderTV(st,K){
+ if(!document.body.classList.contains('tvm'))return;
+ const ci=slots.findIndex(sl=>sl.ids.some(id=>!res(id)));
+ const loc=SUB||'Campo Lixius, Lanusei';$('tvLoc').textContent=loc;
+ if(ci<0){
+  const w12=winLose('f12',...K.f12),w34=winLose('f34',...K.f34);
+  $('tvNowH').textContent='Torneo concluso';
+  $('tvNow').innerHTML=`<div class="podi">${[[1,w12[0]],[2,w12[1]],[3,w34[0]],[4,w34[1]]].map(([p,k])=>`<div><b>${p}°</b>${esc(nm(k)||'—')}</div>`).join('')}</div>`;
+  $('tvNext').innerHTML='<div class="nxr"><b>Fine</b><span>Grazie a tutte le squadre!</span></div>';
+ }else{
+  const sl=slots[ci];$('tvNowH').innerHTML=`In campo ora <small>ore ${esc(sl.t)}</small>`;
+  $('tvNow').innerHTML=sl.ids.map(id=>{const[h,a]=teamsOf(id,K),r=res(id),f=G[id]?G[id].f:KO[id].f;
+   const pen=r&&num(r.ph)&&num(r.pa)?`<div class="pn">rigori ${r.ph}–${r.pa}</div>`:'';
+   return `<div class="nowm"><div class="cp">Campo ${f}${KO[id]?' · '+esc(KO[id].l):''}</div><div class="tn">${esc(lab2(id,h,0))}</div><div class="bs${r?'':' no'}" data-tv="${id}">${scTxt(r)}</div><div class="tn r">${esc(lab2(id,a,1))}</div>${pen}</div>`}).join('');
+  const nx=slots.slice(ci+1,ci+2);
+  $('tvNext').innerHTML=nx.length?nx.map(n=>`<div class="nxr"><b>${esc(n.t)}</b><span>${n.ids.map(id=>{const[h,a]=teamsOf(id,K);return esc(lab2(id,h,0))+' – '+esc(lab2(id,a,1))}).join('<br>')}</span></div>`).join(''):'<div class="nxr"><b>—</b><span>Ultime partite in corso</span></div>';
+ }
+ $('tvKo').innerHTML=['sf1','sf2','f12','f34'].map(id=>{const[h,a]=K[id],r=res(id),[w]=winLose(id,h,a);
+  return `<div class="kor"><span class="lb">${esc(KO[id].l)} · ${KO[id].t}</span><span class="${h?'':'ph'}">${w&&w===h?'✓ ':''}${esc(lab2(id,h,0))}</span><i class="${r?'':'no'}">${r?r.h:'–'}${r&&num(r.ph)?` (${r.ph})`:''}</i><span class="${a?'':'ph'}">${w&&w===a?'✓ ':''}${esc(lab2(id,a,1))}</span><i class="${r?'':'no'}">${r?r.a:'–'}${r&&num(r.pa)?` (${r.pa})`:''}</i></div>`}).join('');
+ $('tvTab').innerHTML=`<table class="tvtab"><thead><tr><th>#</th><th class="n">Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>DR</th><th>Pt</th></tr></thead><tbody>${
+  st.map((x,i)=>`<tr class="${i<4?'q':''}"><td>${i+1}</td><td class="n">${esc(nm(x.k))}</td><td>${x.g}</td><td>${x.v}</td><td>${x.p}</td><td>${x.s}</td><td>${x.gf}</td><td>${x.gs}</td><td>${x.gf-x.gs>0?'+':''}${x.gf-x.gs}</td><td class="pts">${x.pt}</td></tr>`).join('')}</tbody></table>`;
+ $('tvPl').textContent=`Partite giocate ${Object.keys(G).filter(res).length} di ${Object.keys(G).length} · Le prime 4 (bordo giallo) vanno in semifinale`;
+ const curT=ci>=0?slots[ci].t:null;
+ $('tvAll').innerHTML=rows.map(r=>r.lunch?'<div class="alll">Pausa pranzo</div>':`<div class="allr${r.t===curT?' cur':''}"><b>${r.t}</b>${r.c.map(id=>{if(!id)return '<div class="allm"><span style="opacity:.45">Campo 2 libero</span></div>';const m=G[id],x=res(id);const[w]=x?winLose(id,m.h,m.a):[null];
+   return `<div class="allm"><span class="${w===m.h?'w':''}">${esc(nm(m.h))}</span><i class="${x?'':'no'}" data-tv="${id}">${x?x.h+'–'+x.a:'–'}</i><span class="${w===m.a?'w':''}">${esc(nm(m.a))}</span></div>`}).join('')}</div>`).join('');
+ for(const id in R){const k=JSON.stringify(R[id]);if(tvPrev[id]!==undefined&&tvPrev[id]!==k)document.querySelectorAll(`[data-tv="${id}"]`).forEach(e=>e.classList.add('flash'))}
+ tvPrev=Object.fromEntries(Object.entries(R).map(([k,v])=>[k,JSON.stringify(v)]));
+}
+const clock=()=>{const d=new Date();$('tvClk').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+let wl=null;
+async function route(){
+ const on=location.hash==='#tv';document.body.classList.toggle('tvm',on);
+ if(on){clock();render();try{wl=await navigator.wakeLock?.request('screen')}catch(e){}}
+ else{try{wl&&wl.release();wl=null}catch(e){}}
+}
+const clkT=setInterval(clock,10000);
+$('tvGo').onclick=()=>{location.hash='tv';try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}};
+$('tvExit').onclick=()=>{try{document.fullscreenElement&&document.exitFullscreen().catch(()=>{})}catch(e){}location.hash='';route()};
+window.addEventListener('hashchange',route);
+const status=(t,on)=>{$('stat').textContent=t;$('dot').classList.toggle('on',!!on);$('tvStat').textContent=on?'In diretta':t;$('tvDot').classList.toggle('on',!!on)};
+route();render();
+// ===== Versione offline: dati dal computer del torneo =====
+canW=true;$('mbar').hidden=false;
+let ver=-1,fails=0;
+async function poll(){
+ try{const r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
+  if(j.ver!==ver){ver=j.ver;R=j.results&&typeof j.results==='object'?j.results:{};SUB=typeof j.sub==='string'?j.sub:'';render()}
+  fails=0;status('Collegato · in diretta',1)}
+ catch(e){if(++fails>1)status('Computer del torneo non raggiungibile')}
+ setTimeout(poll,2000)}
+poll();
+}
+</script>
+</body>
+</html>
