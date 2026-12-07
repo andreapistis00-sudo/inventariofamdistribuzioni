@@ -228,6 +228,17 @@ func handleResult(w http.ResponseWriter, r *http.Request) {
 		if f, ok := req.Data["fin"].(bool); ok {
 			clean["fin"] = f
 		}
+		for _, k := range []string{"kh", "ka"} {
+			if arr, ok := req.Data[k].([]any); ok {
+				ks := []int{}
+				for _, v := range arr {
+					if f, ok := v.(float64); ok && (f == 0 || f == 1) && len(ks) < 40 {
+						ks = append(ks, int(f))
+					}
+				}
+				clean[k] = ks
+			}
+		}
 	}
 	mu.Lock()
 	defer mu.Unlock()
