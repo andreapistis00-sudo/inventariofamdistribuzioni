@@ -224,6 +224,14 @@ body.rgm #rg{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100v
 .pkg{background:#e7f5ea;color:#1e6b33;border-color:#bfe3c8;padding:0 12px}.pkx{background:#fdecea;color:#b71c1c;border-color:#f5c2bd;padding:0 12px}
 .gh{font:700 20px Fredoka,sans-serif;color:var(--pitch);margin:14px 0 6px}.gh:first-child{margin-top:0}
 .tvtab+.tvtab{margin-top:.6em}
+.tml{display:inline-flex;align-items:center;gap:6px;font:600 14px Nunito,sans-serif}.tml select,.tml input{width:auto;min-height:40px}.tml input{width:64px;font-size:16px}
+.tmb{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px}
+.tmr2{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tmbig{font:700 30px/1 Fredoka,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tmbt{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}.tmbt .btn{padding:0 6px;white-space:nowrap;font-size:15px}
+.tmr{font:700 1.3em/1 Fredoka,sans-serif;color:#13261a;font-variant-numeric:tabular-nums;margin-left:.35em}
+.tmr.over,.tmbig.over{color:#c62828}
+@media(prefers-reduced-motion:no-preference){.over{animation:lp 1s infinite}}
 </style>
 </head>
 <body>
@@ -240,7 +248,7 @@ body.rgm #rg{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100v
 <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></header>
 
 <section class="band"><div class="wrap">
- <div class="mbar" id="mbar" hidden><button class="btn p" id="editSub" type="button">Modifica luogo</button><span class="note" style="margin:0">Sei l'organizzatore: tocca una partita. Durante la gara aggiorna il punteggio con «Salva in corso (LIVE)», a fine gara premi «Fine partita».</span></div>
+ <div class="mbar" id="mbar" hidden><button class="btn p" id="editSub" type="button">Modifica luogo</button><label class="tml">Tempo partite <select id="tmMode"><option value="down">A scadere</option><option value="up">Cronometro</option></select></label><label class="tml"><input id="tmMin" type="number" min="1" max="45" value="10" inputmode="numeric"> min per tempo</label><span class="note" style="margin:0">Sei l'organizzatore: tocca una partita. Durante la gara aggiorna il punteggio con «Salva in corso (LIVE)», a fine gara premi «Fine partita».</span></div>
  <div class="sched" id="sched"></div>
 </div></section>
 
@@ -274,6 +282,8 @@ body.rgm #rg{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100v
  <div class="dh" id="dTitle">Risultato</div>
  <div class="db">
   <p id="dlgSt"></p>
+  <div class="tmb"><div class="tmr2"><span class="lab">Tempo di gioco<br>(si vede sulle TV)</span><span class="tmbig" id="tmBig" data-tm=""></span></div>
+   <div class="tmbt"><button type="button" class="btn p" id="tmGo">▶ Avvia</button><button type="button" class="btn" id="tmH2">2° tempo</button><button type="button" class="btn" id="tmRs">Azzera</button></div></div>
   <div id="teamPick" hidden class="sr" style="grid-template-columns:1fr 1fr"><select id="selH" aria-label="Squadra di casa"></select><select id="selA" aria-label="Squadra ospite"></select></div>
   <div class="sr sr3"><label for="gH" id="lH" class="tm">Casa</label><input id="gH" type="number" min="0" max="99" inputmode="numeric"><button type="button" class="btn pl" data-p="gH" aria-label="Gol casa">+1</button></div>
   <div class="sr sr3"><label for="gA" id="lA" class="tm">Ospite</label><input id="gA" type="number" min="0" max="99" inputmode="numeric"><button type="button" class="btn pl" data-p="gA" aria-label="Gol ospite">+1</button></div>
@@ -351,7 +361,7 @@ function cell(id,h,a,f,ko){
  if(r&&h&&a){const[w]=winLose(id,h,a);if(w===h)wh=' w';if(w===a)wa=' w'}
  const ph=ko?PH[ko][0]:'',pa=ko?PH[ko][1]:'';
  const lv=live(id);
- const sc=r?`<span class="sc">${r.h} – ${r.a}${num(r.ph)&&num(r.pa)?`<span class="pen">rig. ${r.ph}–${r.pa}</span>`:''}</span>`:lv?`<span class="sc live">${lv.h} – ${lv.a}<span class="pen">● LIVE</span></span>`:'<span class="sc no">– : –</span>';
+ const sc=r?`<span class="sc">${r.h} – ${r.a}${num(r.ph)&&num(r.pa)?`<span class="pen">rig. ${r.ph}–${r.pa}</span>`:''}</span>`:lv?`<span class="sc live">${lv.h} – ${lv.a}<span class="pen">● LIVE <span data-tm="${id}"></span></span></span>`:'<span class="sc no">– : –</span>';
  const lab=ko?`<span class="lab">${esc(KO[ko].l)}</span>`:'';
  return `<div class="m" data-c="${'Campo '+f}"><button type="button" class="mb${canW?' ed':''}" data-id="${id}" ${canW?'':'tabindex="-1"'} aria-label="Partita ${esc(nm(h)||ph)} contro ${esc(nm(a)||pa)}">
   <span class="tm${wh}">${lab}${tnm(h,nm(h)||ph)}</span>${sc}<span class="tm r${wa}">${ko?'<span class="lab">&nbsp;</span>':''}${tnm(a,nm(a)||pa,1)}</span></button></div>`}
@@ -374,7 +384,7 @@ function render(){
  $('fin').innerHTML=`<table><tbody>${pod.map(([p,k])=>`<tr><td class="n" style="width:56px"><b>${p}°</b></td><td class="n">${k?tnm(k,nm(k)):'<span class="empty">da definire</span>'}</td></tr>`).join('')}</tbody></table>
   <p class="note">Ore 15:00 finali 5°/6° (terze dei gironi) e 7°/8° (quarte); ore 15:40 semifinali 1°A–2°B e 1°B–2°A; ore 16:20 finali 3°/4° e 1°/2°. Le squadre si compongono da sole a girone concluso; l'organizzatore può comunque sceglierle a mano. In caso di pareggio si tirano i rigori.</p>`;
  $('sub').textContent=SUB||'Campo Lixius, Lanusei';
- renderTV(st,K);renderRG(K);
+ renderTV(st,K);renderRG(K);tick();
 }
 
 function openDlg(id){
@@ -387,8 +397,8 @@ function openDlg(id){
  const lbl=()=>{$('lH').textContent=nm(ko?$('selH').value:h)||'Casa';$('lA').textContent=nm(ko?$('selA').value:a)||'Ospite'};lbl();
  $('selH').onchange=$('selA').onchange=lbl;
  $('gH').value=num(r.h)?r.h:0;$('gA').value=num(r.a)?r.a:0;$('dlgSt').textContent=r.fin===false?'Partita in corso (LIVE)':num(r.h)?'Partita finita':'Partita non iniziata';$('pH').value=num(r.ph)?r.ph:'';$('pA').value=num(r.pa)?r.pa:'';
- pk={h:kicks(r.kh),a:kicks(r.ka),st:[]};pkShow();
- $('err').textContent='';$('dlg').showModal();$('gH').focus();
+ pk={h:kicks(r.kh),a:kicks(r.ka),st:[]};pkShow();$('tmBig').dataset.tm=id;
+ $('err').textContent='';$('dlg').showModal();tick();$('gH').focus();
 }
 const iv=e=>{const v=e.value.trim();return v===''?null:parseInt(v,10)};
 async function save(del,fin){
@@ -434,7 +444,7 @@ function renderTV(st,K){
  }else{
   const sl=slots[ci];$('tvNowH').innerHTML=`In campo ora <small>ore ${esc(sl.t)}</small>`;
   $('tvNow').innerHTML=sl.ids.map(id=>{const[h,a]=teamsOf(id,K),fr=res(id),lv=live(id),r=fr||lv,f=G[id]?G[id].f:KO[id].f,gl=G[id]?' · Girone '+G[id].gr:'';
-   const stt=fr?`<span class="fin">Finita${num(fr.ph)&&num(fr.pa)?` · <b class="rg">rigori ${fr.ph}–${fr.pa}</b>`:''}</span>`:lv?'<span class="lvt"><i class="ld"></i>LIVE</span>':'';
+   const stt=fr?`<span class="fin">Finita${num(fr.ph)&&num(fr.pa)?` · <b class="rg">rigori ${fr.ph}–${fr.pa}</b>`:''}</span>`:lv?`<span class="lvt"><i class="ld"></i>LIVE<span class="tmr" data-tm="${id}"></span></span>`:'';
    const pen=r&&num(r.ph)&&num(r.pa)?`<div class="pn">rigori ${r.ph}–${r.pa}</div>`:'';
    return `<div class="nowm"><div class="cp"><span>${KO[id]?esc(KO[id].l):'Campo '+f+gl}</span>${stt}</div><div class="tn">${tnm(h,lab2(id,h,0))}</div><div class="bs${fr?'':lv?' live':' no'}" data-tv="${id}">${scTxt(r)}</div><div class="tn r">${tnm(a,lab2(id,a,1),1)}</div></div>`}).join('');
   const nx=slots.slice(ci+1,ci+2);
@@ -466,6 +476,32 @@ async function route(){
  if(on){clock();render();try{wl=await navigator.wakeLock?.request('screen')}catch(e){}}
  else{try{wl&&wl.release();wl=null}catch(e){}}
 }
+// ===== Tempo di gioco =====
+let TM={},TMC={mode:'down',min:10};
+const tmDur=()=>(TMC.min>0&&TMC.min<=45?TMC.min:10)*60000;
+const tmEl=t=>t?(+t.el||0)+(t.run?Math.max(0,Date.now()-(+t.t0||0)):0):0;
+const mmss=ms=>{const x=Math.floor(ms/1000);return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
+const tmHalf=t=>t&&t.half===2?2:1;
+function tmText(id){const t=TM[id],h=tmHalf(t),el=tmEl(t),d=tmDur();
+ return `${h}°T ${TMC.mode==='up'?mmss((h-1)*d+el):mmss(Math.max(0,d-el)+999)}`}
+const tmOver=id=>TM[id]&&tmEl(TM[id])>=tmDur();
+function tick(){
+ document.querySelectorAll('[data-tm]').forEach(e=>{const id=e.dataset.tm;if(!id)return;
+  const on=e.id==='tmBig'||(TM[id]&&!res(id));e.textContent=on?tmText(id):'';e.classList.toggle('over',!!(on&&tmOver(id)))});
+ if($('dlg').open&&cur){const t=TM[cur];$('tmGo').textContent=t&&t.run?'⏸ Pausa':'▶ Avvia';$('tmH2').disabled=tmHalf(t)===2;$('tmRs').disabled=!t}}
+setInterval(tick,500);
+const writeTm=async(id,d)=>{const old=TM[id];if(d)TM[id]=d;else delete TM[id];tick();
+ try{const ref=db.doc('timers/'+id);await(d?ref.set(d):ref.delete())}
+ catch(e){if(old)TM[id]=old;else delete TM[id];tick();$('err').textContent='Tempo non salvato: controlla la connessione.'}};
+$('tmGo').onclick=async()=>{const id=cur,t=TM[id];
+ if(t&&t.run)return writeTm(id,{half:tmHalf(t),run:false,el:tmEl(t)});
+ await writeTm(id,{half:tmHalf(t),run:true,t0:Date.now(),el:+(t&&t.el)||0});
+ if(!anyR(id)){try{await writeRes(id,{h:0,a:0,fin:false,at:Date.now()});$('dlgSt').textContent='Partita in corso (LIVE)'}catch(e){}}};
+$('tmH2').onclick=()=>writeTm(cur,{half:2,run:false,el:0});
+$('tmRs').onclick=()=>{if(confirm('Azzerare il tempo di questa partita?'))writeTm(cur,null)};
+const saveTmc=async()=>{const m=parseInt($('tmMin').value,10);const d={mode:$('tmMode').value==='up'?'up':'down',min:m>0&&m<=45?m:10};
+ TMC=d;tick();try{await db.doc('info/timer').set(d)}catch(e){alert('Impostazione del tempo non salvata.')}};
+$('tmMode').onchange=saveTmc;$('tmMin').onchange=saveTmc;
 const writeRes=(id,d)=>{const ref=db.doc('results/'+id);return d?ref.set(d):ref.delete()};
 // ===== Rigori in diretta =====
 const kicks=v=>Array.isArray(v)?v.filter(x=>x===0||x===1).slice(0,40):[];
@@ -522,6 +558,8 @@ route();render();
   R={};s.docs.forEach(d=>{if(d.exists)R[d.id]=d.data()});
   if(!s.metadata.fromCache){clearTimeout(tm);status('Risultati in diretta',1)}
   render()},e=>{clearTimeout(tm);status('Aggiornamento interrotto: ricarica la pagina')});
+ db.collection('timers').onSnapshot(s=>{TM={};s.docs.forEach(d=>{if(d.exists)TM[d.id]=d.data()});tick()},()=>{});
+ db.doc('info/timer').onSnapshot(d=>{const v=d.exists?d.data():{};TMC={mode:v.mode==='up'?'up':'down',min:+v.min||10};$('tmMode').value=TMC.mode;$('tmMin').value=TMC.min;tick()},()=>{});
  db.doc('info/evento').onSnapshot(d=>{SUB=d.exists&&typeof d.data().sub==='string'?d.data().sub:'';render()},()=>{});
 })();
 }
