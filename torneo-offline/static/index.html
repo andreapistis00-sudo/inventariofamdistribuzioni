@@ -136,6 +136,15 @@ body.tvm #tv{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100v
 .tvtab tr.q td:first-child{box-shadow:inset .3em 0 var(--acc)}
 .tvtab td:first-child{padding-left:.6em;font-weight:800}
 .tvnote{font-size:.95em;opacity:.8;margin:auto 0 0}
+#tvFin:empty{display:none}#tvFin{display:flex;flex-direction:column;gap:.45em}
+.tvfin{display:grid;gap:.3em}
+.tvfin div{display:flex;align-items:center;gap:.6em;background:rgba(255,255,255,.1);border-radius:.5em;padding:.32em .6em;font:700 1.12em/1.15 Fredoka,sans-serif;white-space:nowrap;overflow:hidden}
+.tvfin div b{min-width:1.8em;color:var(--acc);font-size:1.1em}
+.tvfin .m1{background:#f6c431;color:#13261a}.tvfin .m1 b{color:#13261a}
+.tvfin .m2{background:#e3e7ea;color:#13261a}.tvfin .m2 b{color:#13261a}
+.tvfin .m3{background:#e3a36b;color:#13261a}.tvfin .m3 b{color:#13261a}
+.tvfin .wt{font:600 .8em Nunito,sans-serif;opacity:.75}
+.tvg.gd .tvtab{font-size:.8em}.tvg.gd .tvtab td{padding:.3em .3em}.tvg.gd #tvPl{display:none}
 .allr{display:grid;grid-template-columns:3.3em minmax(0,1fr);gap:.1em .5em;padding:.25em .4em;border-radius:.45em;font-size:.98em;line-height:1.25}
 .allr.cur{background:rgba(255,194,58,.25);outline:2px solid var(--acc)}
 .allr>b{grid-row:span 2;font:700 1.1em Fredoka,sans-serif;color:var(--acc);align-self:center}
@@ -251,7 +260,7 @@ body.rgm #rg{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100v
   <button class="tvx" id="tvExit" type="button">Esci dalla TV</button></div>
  <div class="tvg">
   <section class="tvc"><h3 id="tvNowH">In campo ora</h3><div id="tvNow" style="display:grid;gap:.6em"></div><h3>A seguire</h3><div class="nxt" id="tvNext"></div><h3>Fase finale</h3><div id="tvKo" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4em"></div></section>
-  <section class="tvc"><h3>Classifica</h3><div id="tvTab"></div><p class="tvnote" id="tvPl"></p></section>
+  <section class="tvc"><div id="tvFin"></div><h3 id="tvTabH">Classifica</h3><div id="tvTab"></div><p class="tvnote" id="tvPl"></p></section>
   <section class="tvc"><h3>Risultati del girone</h3><div id="tvAll" style="display:grid;gap:.2em"></div></section>
  </div>
  <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -446,6 +455,13 @@ function renderTV(st,K){
  const tri=`<div class="kor trk"><span class="lb">Triangolare 5°–7° posto · 10 minuti</span>${TRI.map(id=>{const[h,a]=K[id],r=res(id);return `<span class="${h&&a?'':'ph'}">${tnm(h,lab2(id,h,0))} – ${esc(lab2(id,a,1))}</span><i class="${r?'':'no'}">${r?r.h+'–'+r.a:'–'}</i>`}).join('')}</div>`;
  $('tvKo').innerHTML=tri+['sf1','sf2','f12','f34'].map(id=>{const[h,a]=K[id],r=res(id),[w]=winLose(id,h,a);
   return `<div class="kor"><span class="lb">${esc(KO[id].l)} · ${KO[id].t}</span><span class="${h?'':'ph'}">${w&&w===h?'✓ ':''}${tnm(h,lab2(id,h,0))}</span><i class="${r?'':'no'}">${r?r.h:'–'}${r&&num(r.ph)?` (${r.ph})`:''}</i><span class="${a?'':'ph'}">${w&&w===a?'✓ ':''}${tnm(a,lab2(id,a,1))}</span><i class="${r?'':'no'}">${r?r.a:'–'}${r&&num(r.pa)?` (${r.pa})`:''}</i></div>`}).join('');
+ const gDone=Object.keys(G).every(id=>res(id));
+ if(gDone){const w12=winLose('f12',...K.f12),w34=winLose('f34',...K.f34),tr=triRank(K,st)||[];
+  const pod=[[1,w12[0],'Finale 1°/2° · 16:30'],[2,w12[1],'Finale 1°/2° · 16:30'],[3,w34[0],'Finale 3°/4° · 16:30'],[4,w34[1],'Finale 3°/4° · 16:30'],[5,tr[0],'Triangolare'],[6,tr[1],'Triangolare'],[7,tr[2],'Triangolare']];
+  $('tvFin').innerHTML=`<h3>Classifica finale</h3><div class="tvfin">${pod.map(([p,k,w])=>`<div class="${p<4?'m'+p:''}"><b>${p}°</b>${k?tnm(k,nm(k)):`<span class="wt">in attesa · ${w}</span>`}</div>`).join('')}</div>`;
+  $('tvTabH').textContent='Classifica del girone';
+ }else{$('tvFin').innerHTML='';$('tvTabH').textContent='Classifica'}
+ document.querySelector('.tvg').classList.toggle('gd',gDone);
  $('tvTab').innerHTML=`<table class="tvtab"><thead><tr><th>#</th><th class="n">Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>DR</th><th>Pt</th></tr></thead><tbody>${
   st.map((x,i)=>`<tr class="${i<4?'q':''}"><td>${i+1}</td><td class="n">${tnm(x.k,nm(x.k))}</td><td>${x.g}</td><td>${x.v}</td><td>${x.p}</td><td>${x.s}</td><td>${x.gf}</td><td>${x.gs}</td><td>${x.gf-x.gs>0?'+':''}${x.gf-x.gs}</td><td class="pts">${x.pt}</td></tr>`).join('')}</tbody></table>`;
  $('tvPl').textContent=`Partite giocate ${Object.keys(G).filter(res).length} di ${Object.keys(G).length} · Le prime 4 (bordo giallo) vanno in semifinale`;
