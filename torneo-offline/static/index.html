@@ -172,6 +172,18 @@ body.tvm .dots{padding:0;gap:2.5em}body.tvm .dots i{width:1.6em}
 .kor.trk{grid-column:1/-1}
 @media(max-width:900px){.trig{grid-template-columns:minmax(0,1fr)}.trig .m+.m{border-top:1px solid var(--line)}}
 @media(max-width:640px){.trig{grid-column:auto}.trig .m{border-left:0}}
+
+.sc.live{background:#c62828;color:#fff}.sc.live .pen{opacity:1;font-weight:700}
+.sr3{grid-template-columns:minmax(0,1fr) 76px 64px}.pl{padding:0;font-size:18px;font-family:Fredoka,sans-serif}
+.da2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.da2 .btn{min-height:52px;font-size:16px}
+.lvb{background:#fdecea;color:#b71c1c;border-color:#f5c2bd}
+#dlgSt{font-weight:700;color:var(--mute);margin:0}
+.nowm .bs.live{background:#c62828;color:#fff}
+.nowm .cp{display:flex;justify-content:space-between;gap:.5em}
+.lvt{color:#c62828;font-weight:800;display:inline-flex;align-items:center;gap:.3em}.fin{color:#56685d}
+.ld{width:.7em;height:.7em;border-radius:50%;background:#e53935;display:inline-block}
+@media(prefers-reduced-motion:no-preference){.ld{animation:lp 1.2s infinite}@keyframes lp{50%{opacity:.25}}}
+@media(max-width:420px){.da2{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -188,7 +200,7 @@ body.tvm .dots{padding:0;gap:2.5em}body.tvm .dots i{width:1.6em}
 <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></header>
 
 <section class="band"><div class="wrap">
- <div class="mbar" id="mbar" hidden><button class="btn p" id="editSub" type="button">Modifica luogo</button><span class="note" style="margin:0">Tocca una partita per inserire o correggere il risultato (serve il PIN organizzatore).</span></div>
+ <div class="mbar" id="mbar" hidden><button class="btn p" id="editSub" type="button">Modifica luogo</button><span class="note" style="margin:0">Tocca una partita. Durante la gara aggiorna il punteggio con «Salva in corso (LIVE)», a fine gara premi «Fine partita» (serve il PIN organizzatore).</span></div>
  <div class="sched" id="sched"></div>
 </div></section>
 
@@ -215,14 +227,16 @@ body.tvm .dots{padding:0;gap:2.5em}body.tvm .dots i{width:1.6em}
 <dialog id="dlg"><form method="dialog" id="frm">
  <div class="dh" id="dTitle">Risultato</div>
  <div class="db">
+  <p id="dlgSt"></p>
   <div id="teamPick" hidden class="sr" style="grid-template-columns:1fr 1fr"><select id="selH" aria-label="Squadra di casa"></select><select id="selA" aria-label="Squadra ospite"></select></div>
-  <div class="sr"><label for="gH" id="lH" class="tm">Casa</label><input id="gH" type="number" min="0" max="99" inputmode="numeric"></div>
-  <div class="sr"><label for="gA" id="lA" class="tm">Ospite</label><input id="gA" type="number" min="0" max="99" inputmode="numeric"></div>
+  <div class="sr sr3"><label for="gH" id="lH" class="tm">Casa</label><input id="gH" type="number" min="0" max="99" inputmode="numeric"><button type="button" class="btn pl" data-p="gH" aria-label="Gol casa">+1</button></div>
+  <div class="sr sr3"><label for="gA" id="lA" class="tm">Ospite</label><input id="gA" type="number" min="0" max="99" inputmode="numeric"><button type="button" class="btn pl" data-p="gA" aria-label="Gol ospite">+1</button></div>
   <div id="penBox" hidden><span class="lab">In caso di pareggio: rigori</span>
    <div class="sr" style="grid-template-columns:1fr 1fr;margin-top:6px"><input id="pH" type="number" min="0" max="99" aria-label="Rigori casa" placeholder="Rig. casa"><input id="pA" type="number" min="0" max="99" aria-label="Rigori ospite" placeholder="Rig. ospite"></div></div>
   <div id="pinBox"><span class="lab">PIN organizzatore (lo vedi nella finestra del programma sul computer)</span><input id="pinIn" inputmode="numeric" maxlength="8" autocomplete="off" style="margin-top:6px"></div>
   <p class="err" id="err"></p>
-  <div class="da"><button class="btn" type="button" id="clr">Cancella risultato</button><span style="display:flex;gap:10px"><button class="btn" type="button" id="cnl">Annulla</button><button class="btn p" type="submit" id="sav">Salva</button></span></div>
+  <div class="da2"><button class="btn lvb" type="button" id="savL">● Salva in corso (LIVE)</button><button class="btn p" type="submit" id="sav">Fine partita ✓</button></div>
+  <div class="da"><button class="btn" type="button" id="clr">Cancella risultato</button><button class="btn" type="button" id="cnl">Annulla</button></div>
  </div>
 </form></dialog>
 
@@ -248,7 +262,9 @@ let R={},SUB='',db=null,canW=false,cur=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>Number.isInteger(v)&&v>=0&&v<100;
-const res=id=>{const r=R[id];return r&&num(r.h)&&num(r.a)?r:null};
+const anyR=id=>{const r=R[id];return r&&num(r.h)&&num(r.a)?r:null};
+const res=id=>{const r=anyR(id);return r&&r.fin!==false?r:null};
+const live=id=>{const r=anyR(id);return r&&r.fin===false?r:null};
 const nm=k=>T[k]||'';
 const LGK=['LA','P1','P2','VI','TE','AS'];
 const lg=(k,rt)=>!k?'':LGK.includes(k)?`<span class="lg L-${k}${rt?' rt':''}" aria-hidden="true"></span>`:`<span class="lg ini${rt?' rt':''}" aria-hidden="true">${esc((nm(k)||'?')[0])}</span>`;
@@ -284,7 +300,8 @@ function cell(id,h,a,f,ko){
  const r=res(id);let wh='',wa='';
  if(r&&h&&a){const[w]=winLose(id,h,a);if(w===h)wh=' w';if(w===a)wa=' w'}
  const ph=ko?PH[ko][0]:'',pa=ko?PH[ko][1]:'';
- const sc=r?`<span class="sc">${r.h} – ${r.a}${num(r.ph)&&num(r.pa)?`<span class="pen">rig. ${r.ph}–${r.pa}</span>`:''}</span>`:'<span class="sc no">– : –</span>';
+ const lv=live(id);
+ const sc=r?`<span class="sc">${r.h} – ${r.a}${num(r.ph)&&num(r.pa)?`<span class="pen">rig. ${r.ph}–${r.pa}</span>`:''}</span>`:lv?`<span class="sc live">${lv.h} – ${lv.a}<span class="pen">● LIVE</span></span>`:'<span class="sc no">– : –</span>';
  const lab=ko?`<span class="lab">${esc(KO[ko].l)}</span>`:'';
  return `<div class="m" data-c="${f?'Campo '+f:'10 min'}"><button type="button" class="mb${canW?' ed':''}" data-id="${id}" ${canW?'':'tabindex="-1"'} aria-label="Partita ${esc(nm(h)||ph)} contro ${esc(nm(a)||pa)}">
   <span class="tm${wh}">${lab}${tnm(h,nm(h)||ph)}</span>${sc}<span class="tm r${wa}">${ko?'<span class="lab">&nbsp;</span>':''}${tnm(a,nm(a)||pa,1)}</span></button></div>`}
@@ -322,7 +339,7 @@ function openDlg(id){
   $('selH').innerHTML=opt(h);$('selA').innerHTML=opt(a)}
  const lbl=()=>{$('lH').textContent=nm(ko?$('selH').value:h)||'Casa';$('lA').textContent=nm(ko?$('selA').value:a)||'Ospite'};lbl();
  $('selH').onchange=$('selA').onchange=lbl;
- $('gH').value=num(r.h)?r.h:'';$('gA').value=num(r.a)?r.a:'';$('pH').value=num(r.ph)?r.ph:'';$('pA').value=num(r.pa)?r.pa:'';
+ $('gH').value=num(r.h)?r.h:0;$('gA').value=num(r.a)?r.a:0;$('dlgSt').textContent=r.fin===false?'Partita in corso (LIVE)':num(r.h)?'Partita finita':'Partita non iniziata';$('pH').value=num(r.ph)?r.ph:'';$('pA').value=num(r.pa)?r.pa:'';
  $('err').textContent='';pinUI();$('pinIn').value='';$('dlg').showModal();$('gH').focus();
 }
 
@@ -338,21 +355,23 @@ async function api(path,body,pinEl){
  if(typed)setPin(typed);pinUI();ver=-1;
 }
 const iv=e=>{const v=e.value.trim();return v===''?null:parseInt(v,10)};
-async function save(del){
+async function save(del,fin){
  const id=cur,ko=KO[id];let d=null;
  if(!del){const h=iv($('gH')),a=iv($('gA'));
   if(!num(h)||!num(a)){$('err').textContent='Inserisci entrambi i gol (0–99).';return}
-  d={h,a,at:Date.now()};
+  d={h,a,fin:!!fin,at:Date.now()};
   if(ko){const ph=iv($('pH')),pa=iv($('pA'));if(h===a&&num(ph)&&num(pa)){d.ph=ph;d.pa=pa}
    if($('selH').value)d.th=$('selH').value;if($('selA').value)d.ta=$('selA').value}}
  else if(ko&&($('selH').value||$('selA').value)){d={at:Date.now()};if($('selH').value)d.th=$('selH').value;if($('selA').value)d.ta=$('selA').value}
- $('sav').disabled=true;
+ $('sav').disabled=$('savL').disabled=true;
  try{await api('/api/result',{id,data:d},$('pinIn'));$('dlg').close()}
  catch(e){$('err').textContent=e&&e.message==='pin'?'PIN errato: scrivi il PIN che vedi nella finestra del programma.':'Salvataggio non riuscito: controlla di essere collegato al Wi-Fi del torneo.'}
- finally{$('sav').disabled=false}
+ finally{$('sav').disabled=$('savL').disabled=false}
 }
 $('sched').addEventListener('click',e=>{const b=e.target.closest('.mb');b&&openDlg(b.dataset.id)});
-$('frm').addEventListener('submit',e=>{e.preventDefault();save(false)});
+$('frm').addEventListener('submit',e=>{e.preventDefault();save(false,true)});
+$('savL').onclick=()=>save(false,false);
+document.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{const i=$(b.dataset.p);i.value=Math.min(99,(parseInt(i.value,10)||0)+1)});
 $('clr').onclick=()=>save(true);$('cnl').onclick=()=>$('dlg').close();
 $('editSub').onclick=()=>{$('subIn').value=SUB;$('err2').textContent='';pinUI();$('pinIn2').value='';$('dlg2').showModal()};
 $('cnl2').onclick=()=>$('dlg2').close();
@@ -379,9 +398,10 @@ function renderTV(st,K){
   $('tvNext').innerHTML=`<div class="nxr"><b>5°–7°</b><span>${[5,6,7].map((p,i)=>`${p}° ${esc(nm(tr[i])||'—')}`).join(' · ')}</span></div><div class="nxr"><b>Fine</b><span>Grazie a tutte le squadre!</span></div>`;
  }else{
   const sl=slots[ci];$('tvNowH').innerHTML=`In campo ora <small>${sl.tri?'triangolare 5°–7° · 10 minuti':'ore '+esc(sl.t)}</small>`;
-  $('tvNow').innerHTML=sl.ids.map(id=>{const[h,a]=teamsOf(id,K),r=res(id),f=G[id]?G[id].f:KO[id].f;
+  $('tvNow').innerHTML=sl.ids.map(id=>{const[h,a]=teamsOf(id,K),fr=res(id),lv=live(id),r=fr||lv,f=G[id]?G[id].f:KO[id].f;
+   const stt=fr?'<span class="fin">Finita</span>':lv?'<span class="lvt"><i class="ld"></i>LIVE</span>':'';
    const pen=r&&num(r.ph)&&num(r.pa)?`<div class="pn">rigori ${r.ph}–${r.pa}</div>`:'';
-   return `<div class="nowm"><div class="cp">${f?'Campo '+f:'10 minuti'}${KO[id]?' · '+esc(KO[id].l):''}</div><div class="tn">${tnm(h,lab2(id,h,0))}</div><div class="bs${r?'':' no'}" data-tv="${id}">${scTxt(r)}</div><div class="tn r">${tnm(a,lab2(id,a,1),1)}</div>${pen}</div>`}).join('');
+   return `<div class="nowm"><div class="cp">${f?'Campo '+f:'10 minuti'}${KO[id]?' · '+esc(KO[id].l):''}${stt}</div><div class="tn">${tnm(h,lab2(id,h,0))}</div><div class="bs${fr?'':lv?' live':' no'}" data-tv="${id}">${scTxt(r)}</div><div class="tn r">${tnm(a,lab2(id,a,1),1)}</div>${pen}</div>`}).join('');
   const nx=slots.slice(ci+1,ci+2);
   $('tvNext').innerHTML=nx.length?nx.map(n=>`<div class="nxr"><b>${esc(n.t)}</b><span>${n.ids.map(id=>{const[h,a]=teamsOf(id,K);return esc(lab2(id,h,0))+' – '+esc(lab2(id,a,1))}).join('<br>')}</span></div>`).join(''):'<div class="nxr"><b>—</b><span>Ultime partite in corso</span></div>';
  }

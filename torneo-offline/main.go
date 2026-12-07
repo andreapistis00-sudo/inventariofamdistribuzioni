@@ -225,6 +225,9 @@ func handleResult(w http.ResponseWriter, r *http.Request) {
 				clean[k] = s
 			}
 		}
+		if f, ok := req.Data["fin"].(bool); ok {
+			clean["fin"] = f
+		}
 	}
 	mu.Lock()
 	defer mu.Unlock()
@@ -283,7 +286,11 @@ func logLine(id string, d map[string]any) {
 		return
 	}
 	if h, ok := d["h"]; ok {
-		fmt.Printf("  [%s] Partita %s: %v - %v salvato\n", t, id, h, d["a"])
+		stato := "FINE PARTITA"
+		if f, ok := d["fin"].(bool); ok && !f {
+			stato = "in corso"
+		}
+		fmt.Printf("  [%s] Partita %s: %v - %v (%s)\n", t, id, h, d["a"], stato)
 		return
 	}
 	fmt.Printf("  [%s] Partita %s: squadre aggiornate\n", t, id)
