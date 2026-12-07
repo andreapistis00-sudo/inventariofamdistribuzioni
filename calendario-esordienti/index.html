@@ -145,7 +145,7 @@ body.tvm #tv{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100v
 .tvfin .m2{background:#e3e7ea;color:#13261a}.tvfin .m2 b{color:#13261a}
 .tvfin .m3{background:#e3a36b;color:#13261a}.tvfin .m3 b{color:#13261a}
 .tvfin .wt{font:600 .8em Nunito,sans-serif;opacity:.75}
-.tvg.gd .tvtab{font-size:.74em}.tvg.gd .tvtab td{padding:.24em .3em}.tvg.gd .tvtab th{padding:.2em .3em}.tvg.gd #tvPl{display:none}.tvg.gd .tvfin div{padding:.22em .6em;font-size:1.05em}.tvg.gd .tvfin{gap:.25em}
+.tvg.gd .tvtab{font-size:.7em}.tvg.gd .tvtab td{padding:.18em .3em}.tvg.gd .tvtab th{padding:.15em .3em}.tvg.gd #tvPl{display:none}.tvg.gd .tvfin div{padding:.15em .6em;font-size:1em}.tvg.gd .tvfin{gap:.2em}.tvg.gd .tvtab+.tvtab{margin-top:.3em}
 .allr{display:grid;grid-template-columns:3.3em minmax(0,1fr);gap:.1em .5em;padding:.25em .4em;border-radius:.45em;font-size:.98em;line-height:1.25}
 .allr.cur{background:rgba(255,194,58,.25);outline:2px solid var(--acc)}
 .allr>b{grid-row:span 2;font:700 1.1em Fredoka,sans-serif;color:var(--acc);align-self:center}
@@ -235,6 +235,11 @@ body.rgm #rg{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100v
 .lvd{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#e53935;margin-left:.4em;vertical-align:.1em}
 @media(prefers-reduced-motion:no-preference){.lvd{animation:lp 1.2s infinite}}
 .allm i.lv{background:#c62828;color:#fff}
+.allh{font:700 1em Fredoka,sans-serif;color:var(--acc);text-transform:uppercase;margin:.35em 0 .1em}.allh:first-child{margin-top:0}
+.allr1{display:grid;grid-template-columns:3.3em minmax(0,1fr);gap:.5em;padding:.16em .4em;border-radius:.45em;font-size:.98em;line-height:1.25;align-items:center}
+.allr1.cur{background:rgba(255,194,58,.25);outline:2px solid var(--acc)}.allr1>b{font:700 1.05em Fredoka,sans-serif;color:var(--acc)}
+.nxc{opacity:.7;font-size:.8em}
+@media(max-width:640px){.m.free{display:none}}
 </style>
 </head>
 <body>
@@ -242,7 +247,7 @@ body.rgm #rg{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100v
  <div>
   <h1>Torneo Tuttigiorni</h1>
   <p class="scr">Due giornate di calcio giovanile · Calendario e risultati</p>
-  <div class="pills"><div class="pill"><span class="date">8 DICEMBRE<small>ore 9:15</small></span><span class="cat">Categoria<br>Esordienti</span></div></div>
+  <div class="pills"><div class="pill"><span class="date">8 DICEMBRE<small>dalle 8:50</small></span><span class="cat">Categoria<br>Esordienti</span></div></div>
   <div class="loc"><svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1C6 1 1.5 5.6 1.5 11.4 1.5 19 12 29 12 29s10.5-10 10.5-17.6C22.5 5.6 18 1 12 1z" fill="#fff"/><circle cx="12" cy="11.5" r="4.2" fill="#2f7d2c"/></svg><span id="sub">Campo Lixius, Lanusei</span></div>
   <span class="badge"><span class="dot" id="dot"></span><span id="stat">Connessione in corso…</span></span><button class="tvbtn" id="tvGo" type="button">Modalità TV</button><button class="tvbtn" id="rgGo" type="button">Schermata rigori</button>
  </div>
@@ -310,13 +315,18 @@ body.rgm #rg{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100v
 
 <script>
 {
-const T={CA:'Cagliari Calcio',LA:'Lanusei',JE:'Jerzu',TO:'Tortolì',PF:'Puri e Forti',CD:'Cardedu',TE:'Tertenia',AS:'Acc. Sarrabese'};
-const GR={A:['CA','LA','JE','TO'],B:['PF','CD','TE','AS']};
-const S=[
-['10:00',['JE','TO'],['CD','TE']],['10:30',['CA','LA'],['PF','AS']],['11:00',['LA','JE'],['AS','TE']],
-['11:30',['TO','CA'],['CD','PF']],['12:00',['CA','JE'],['AS','CD']],['12:30',['LA','TO'],['TE','PF']],['13:00','PAUSA']];
-const G={};let n=0;
-const rows=S.map(([t,a,b])=>{if(a==='PAUSA')return{t,lunch:1};const r={t,c:[a,b].map((x,i)=>{if(!x)return null;const id='g'+String(++n).padStart(2,'0');G[id]={id,h:x[0],a:x[1],t,f:i+1,gr:i?'B':'A'};return id})};return r});
+const T={CA:'Cagliari Calcio',LA:'Lanusei',JE:'Jerzu',TO:'Tortolì',FS:'Futura Sales',PF:'Puri e Forti',CD:'Cardedu',TE:'Tertenia',AS:'Acc. Sarrabese'};
+const GR={A:['CA','LA','JE','TO','FS'],B:['PF','CD','TE','AS']};
+// Girone A: un campo, 5 squadre (una riposa a ogni turno). Girone B: campo 2.
+const SA=[['08:50','LA','TO'],['09:15','CA','FS'],['09:40','TO','CA'],['10:05','FS','JE'],['10:30','CA','LA'],['10:55','JE','TO'],['11:20','TO','FS'],['11:45','LA','JE'],['12:10','JE','CA'],['12:35','FS','LA']];
+const SB=[['10:00','CD','TE'],['10:30','PF','AS'],['11:00','AS','TE'],['11:30','CD','PF'],['12:00','AS','CD'],['12:30','TE','PF']];
+const G={};
+SA.forEach(([t,h,a],i)=>{const id='a'+String(i+1).padStart(2,'0');G[id]={id,h,a,t,f:1,gr:'A'}});
+SB.forEach(([t,h,a],i)=>{const id='b'+String(i+1).padStart(2,'0');G[id]={id,h,a,t,f:2,gr:'B'}});
+const RIP=['JE','JE','LA','LA','FS','FS','CA','CA','TO','TO'];SA.forEach((x,i)=>G['a'+String(i+1).padStart(2,'0')].rest=RIP[i]);
+const tmn=t=>{const[h,m]=t.split(':');return +h*60+ +m};
+const GL=Object.values(G).sort((x,y)=>tmn(x.t)-tmn(y.t)||x.f-y.f);
+const rows=[...new Set(GL.map(m=>m.t))].map(t=>({t,c:[1,2].map(f=>{const m=GL.find(x=>x.t===t&&x.f===f);return m?m.id:null})})).concat([{t:'13:00',lunch:1}]);
 const KO={f56:{t:'15:00',f:1,l:'Finale 5° / 6° posto'},f78:{t:'15:00',f:1,l:'Finale 7° / 8° posto'},sf1:{t:'15:40',f:1,l:'Semifinale 1°A vs 2°B'},sf2:{t:'15:40',f:1,l:'Semifinale 1°B vs 2°A'},f34:{t:'16:20',f:1,l:'Finale 3° / 4° posto'},f12:{t:'16:20',f:1,l:'Finale 1° / 2° posto'}};
 const KT=['15:00','15:40','16:20'];
 let R={},SUB='',db=null,canW=false,cur=null;
@@ -327,7 +337,7 @@ const anyR=id=>{const r=R[id];return r&&num(r.h)&&num(r.a)?r:null};
 const res=id=>{const r=anyR(id);return r&&r.fin!==false?r:null};
 const live=id=>{const r=anyR(id);return r&&r.fin===false?r:null};
 const nm=k=>T[k]||'';
-const LGK=Object.keys(T);
+const LGK=Object.keys(T).filter(k=>k!=='FS');
 const lg=(k,rt)=>!k?'':LGK.includes(k)?`<span class="lg L-${k}${rt?' rt':''}" aria-hidden="true"></span>`:`<span class="lg ini${rt?' rt':''}" aria-hidden="true">${esc((nm(k)||'?')[0])}</span>`;
 const tnm=(k,txt,rt)=>rt?`${esc(txt)}${lg(k,1)}`:`${lg(k)}${esc(txt)}`;
 
@@ -359,7 +369,8 @@ function koTeams(st){
  const w1=winLose('sf1',...K.sf1),w2=winLose('sf2',...K.sf2);
  K.f12=o('f12',w1[0],w2[0]);K.f34=o('f34',w1[1],w2[1]);return K}
 const podium=K=>{const w=id=>winLose(id,...K[id]);const a=w('f12'),b=w('f34'),c=w('f56'),d=w('f78');
- return[[1,a[0],'f12'],[2,a[1],'f12'],[3,b[0],'f34'],[4,b[1],'f34'],[5,c[0],'f56'],[6,c[1],'f56'],[7,d[0],'f78'],[8,d[1],'f78']]};
+ const st=table(),n9=gDoneF('A')?st.A[4].k:null;
+ return[[1,a[0],'f12'],[2,a[1],'f12'],[3,b[0],'f34'],[4,b[1],'f34'],[5,c[0],'f56'],[6,c[1],'f56'],[7,d[0],'f78'],[8,d[1],'f78'],[9,n9,null]]};
 
 function cell(id,h,a,f,ko){
  const r=res(id);let wh='',wa='';
@@ -367,16 +378,16 @@ function cell(id,h,a,f,ko){
  const ph=ko?PH[ko][0]:'',pa=ko?PH[ko][1]:'';
  const lv=live(id);
  const sc=r?`<span class="sc">${r.h} – ${r.a}${num(r.ph)&&num(r.pa)?`<span class="pen">rig. ${r.ph}–${r.pa}</span>`:''}</span>`:lv?`<span class="sc live">${lv.h} – ${lv.a}<span class="pen">● LIVE <span data-tm="${id}"></span></span></span>`:'<span class="sc no">– : –</span>';
- const lab=ko?`<span class="lab">${esc(KO[ko].l)}</span>`:'';
+ const lab=ko?`<span class="lab">${esc(KO[ko].l)}</span>`:G[id]&&G[id].rest?`<span class="lab">riposa ${esc(nm(G[id].rest))}</span>`:'';
  return `<div class="m" data-c="${'Campo '+f}"><button type="button" class="mb${canW?' ed':''}" data-id="${id}" ${canW?'':'tabindex="-1"'} aria-label="Partita ${esc(nm(h)||ph)} contro ${esc(nm(a)||pa)}">
-  <span class="tm${wh}">${lab}${tnm(h,nm(h)||ph)}</span>${sc}<span class="tm r${wa}">${ko?'<span class="lab">&nbsp;</span>':''}${tnm(a,nm(a)||pa,1)}</span></button></div>`}
+  <span class="tm${wh}">${lab}${tnm(h,nm(h)||ph)}</span>${sc}<span class="tm r${wa}">${ko||(G[id]&&G[id].rest)?'<span class="lab">&nbsp;</span>':''}${tnm(a,nm(a)||pa,1)}</span></button></div>`}
 
 let prev={};
 function render(){
  const st=table(),K=koTeams(st);
  let h='<div class="hd"><div>Ora</div><div>Campo 1 · Girone A</div><div>Campo 2 · Girone B</div></div>';
  h+=rows.map(r=>r.lunch?`<div class="row lunch"><div class="t">${r.t}</div><div class="m">Pausa pranzo</div></div>`:
-  `<div class="row"><div class="t">${r.t}</div>${r.c.map((id,i)=>id?cell(id,G[id].h,G[id].a,i+1):`<div class="m" data-c="Campo ${i+1}"><span class="empty">Campo libero</span></div>`).join('')}</div>`).join('');
+  `<div class="row"><div class="t">${r.t}</div>${r.c.map((id,i)=>id?cell(id,G[id].h,G[id].a,i+1):`<div class="m free" data-c="Campo ${i+1}"><span class="empty">—</span></div>`).join('')}</div>`).join('');
  h+=KT.map(t=>`<div class="row ko"><div class="t">${t}</div>${Object.keys(KO).filter(k=>KO[k].t===t).map(k=>cell(k,...K[k],KO[k].f,k)).join('')}</div>`).join('');
  $('sched').innerHTML=h;
  for(const id in R){const k=JSON.stringify(R[id]);if(prev[id]!==undefined&&prev[id]!==k){const e=document.querySelector(`[data-id="${id}"] .sc`);e&&e.classList.add('flash')}}
@@ -387,7 +398,7 @@ function render(){
   <p class="note">Partite giocate: ${played} di ${Object.keys(G).length}.</p>`;
  const pod=podium(K);
  $('fin').innerHTML=`<table><tbody>${pod.map(([p,k])=>`<tr><td class="n" style="width:56px"><b>${p}°</b></td><td class="n">${k?tnm(k,nm(k)):'<span class="empty">da definire</span>'}</td></tr>`).join('')}</tbody></table>
-  <p class="note">Ore 15:00 finali 5°/6° (terze dei gironi) e 7°/8° (quarte); ore 15:40 semifinali 1°A–2°B e 1°B–2°A; ore 16:20 finali 3°/4° e 1°/2°. Le squadre si compongono da sole a girone concluso; l'organizzatore può comunque sceglierle a mano. In caso di pareggio si tirano i rigori.</p>`;
+  <p class="note">La 5ª del girone A chiude al 9° posto. Ore 15:00 finali 5°/6° (terze dei gironi) e 7°/8° (quarte); ore 15:40 semifinali 1°A–2°B e 1°B–2°A; ore 16:20 finali 3°/4° e 1°/2°. Le squadre si compongono da sole a girone concluso; l'organizzatore può comunque sceglierle a mano. In caso di pareggio si tirano i rigori.</p>`;
  $('sub').textContent=SUB||'Campo Lixius, Lanusei';
  renderTV(st,K);renderRG(K);tick();
 }
@@ -432,34 +443,41 @@ $('frm2').addEventListener('submit',async e=>{e.preventDefault();
 
 // ===== Modalità TV =====
 const PH={sf1:['1° Girone A','2° Girone B'],sf2:['1° Girone B','2° Girone A'],f56:['3° Girone A','3° Girone B'],f78:['4° Girone A','4° Girone B'],f12:['Vinc. SF1','Vinc. SF2'],f34:['Perd. SF1','Perd. SF2']};
-const slots=rows.filter(r=>!r.lunch).map(r=>({t:r.t,ids:r.c.filter(Boolean)})).concat(KT.map(t=>({t,ids:Object.keys(KO).filter(k=>KO[k].t===t)})));
+const slots=KT.map(t=>({t,ids:Object.keys(KO).filter(k=>KO[k].t===t)}));
 const teamsOf=(id,K)=>G[id]?[G[id].h,G[id].a]:K[id];
 const lab2=(id,k,i)=>nm(k)||(PH[id]?PH[id][i]:'');
 const scTxt=r=>r?`${r.h} – ${r.a}`:'– : –';
 let tvPrev={};
 function renderTV(st,K){
  if(!document.body.classList.contains('tvm'))return;
- const ci=slots.findIndex(sl=>sl.ids.some(id=>!res(id)));
+ const gOpen=GL.filter(m=>!res(m.id));
+ const ci=gOpen.length?-2:slots.findIndex(sl=>sl.ids.some(id=>!res(id)));
+ let nowIds=[];
  const loc=SUB||'Campo Lixius, Lanusei';$('tvLoc').textContent=loc;
- if(ci<0){
+ if(ci===-1){
   const pd=podium(K);
   $('tvNowH').textContent='Torneo concluso';
   $('tvNow').innerHTML=`<div class="podi">${pd.slice(0,4).map(([p,k])=>`<div><b>${p}°</b>${lg(k)}${esc(nm(k)||'—')}</div>`).join('')}</div>`;
   $('tvNext').innerHTML=`<div class="nxr"><b>Fine</b><span>Grazie a tutte le squadre! A seguire le premiazioni.</span></div>`;
  }else{
-  const sl=slots[ci];$('tvNowH').innerHTML=`In campo ora <small>ore ${esc(sl.t)}</small>`;
-  $('tvNow').innerHTML=sl.ids.map(id=>{const[h,a]=teamsOf(id,K),fr=res(id),lv=live(id),r=fr||lv,f=G[id]?G[id].f:KO[id].f,gl=G[id]?' · Girone '+G[id].gr:'';
+  if(ci===-2){const t0=tmn(gOpen[0].t);
+   nowIds=[1,2].map(f=>gOpen.find(m=>m.f===f)).filter(m=>m&&(live(m.id)||tmn(m.t)<=t0+20)).map(m=>m.id);
+   $('tvNowH').innerHTML='In campo ora';}
+  else{nowIds=slots[ci].ids;$('tvNowH').innerHTML=`In campo ora <small>ore ${esc(slots[ci].t)}</small>`}
+  $('tvNow').innerHTML=nowIds.map(id=>{const[h,a]=teamsOf(id,K),fr=res(id),lv=live(id),r=fr||lv,f=G[id]?G[id].f:KO[id].f,gl=G[id]?' · Girone '+G[id].gr:'';
    const stt=fr?`<span class="fin">Finita${num(fr.ph)&&num(fr.pa)?` · <b class="rg">rigori ${fr.ph}–${fr.pa}</b>`:''}</span>`:lv?`<span class="lvt"><i class="ld"></i>LIVE<span class="tmr" data-tm="${id}"></span></span>`:'';
    const pen=r&&num(r.ph)&&num(r.pa)?`<div class="pn">rigori ${r.ph}–${r.pa}</div>`:'';
-   return `<div class="nowm"><div class="cp"><span>${KO[id]?esc(KO[id].l):'Campo '+f+gl}</span>${stt}</div><div class="tn">${tnm(h,lab2(id,h,0))}</div><div class="bs${fr?'':lv?' live':' no'}" data-tv="${id}">${scTxt(r)}</div><div class="tn r">${tnm(a,lab2(id,a,1),1)}</div></div>`}).join('');
-  const nx=slots.slice(ci+1,ci+2);
-  $('tvNext').innerHTML=nx.length?nx.map(n=>`<div class="nxr"><b>${esc(n.t)}</b><span>${n.ids.map(id=>{const[h,a]=teamsOf(id,K);return esc(lab2(id,h,0))+' – '+esc(lab2(id,a,1))}).join('<br>')}</span></div>`).join(''):'<div class="nxr"><b>—</b><span>Ultime partite in corso</span></div>';
+   return `<div class="nowm"><div class="cp"><span>${KO[id]?esc(KO[id].l):esc(G[id].t)+' · Campo '+f+gl}</span>${stt}</div><div class="tn">${tnm(h,lab2(id,h,0))}</div><div class="bs${fr?'':lv?' live':' no'}" data-tv="${id}">${scTxt(r)}</div><div class="tn r">${tnm(a,lab2(id,a,1),1)}</div></div>`}).join('');
+  if(ci===-2){const nx=gOpen.filter(m=>!nowIds.includes(m.id)).slice(0,2);
+   $('tvNext').innerHTML=nx.length?nx.map(m=>`<div class="nxr"><b>${esc(m.t)}</b><span>${esc(nm(m.h))} – ${esc(nm(m.a))} <small class="nxc">Campo ${m.f}</small></span></div>`).join(''):`<div class="nxr"><b>${KT[0]}</b><span>Finali 5°/6° e 7°/8° posto</span></div>`}
+  else{const nx=slots.slice(ci+1,ci+2);
+  $('tvNext').innerHTML=nx.length?nx.map(n=>`<div class="nxr"><b>${esc(n.t)}</b><span>${n.ids.map(id=>{const[h,a]=teamsOf(id,K);return esc(lab2(id,h,0))+' – '+esc(lab2(id,a,1))}).join('<br>')}</span></div>`).join(''):'<div class="nxr"><b>—</b><span>Ultime partite in corso</span></div>';}
  }
  const tri='';
  $('tvKo').innerHTML=tri+['f56','f78','sf1','sf2','f34','f12'].map(id=>{const[h,a]=K[id],r=res(id),[w]=winLose(id,h,a);
   return `<div class="kor"><span class="lb">${esc(KO[id].l)} · ${KO[id].t}</span><span class="${h?'':'ph'}">${w&&w===h?'✓ ':''}${tnm(h,lab2(id,h,0))}</span><i class="${r?'':'no'}">${r?r.h:'–'}${r&&num(r.ph)?` (${r.ph})`:''}</i><span class="${a?'':'ph'}">${w&&w===a?'✓ ':''}${tnm(a,lab2(id,a,1))}</span><i class="${r?'':'no'}">${r?r.a:'–'}${r&&num(r.pa)?` (${r.pa})`:''}</i></div>`}).join('');
  const gDone=Object.keys(G).every(id=>res(id));
- if(gDone){const pod=podium(K).map(([p,k,id])=>[p,k,KO[id].l.replace(' posto','')+' · '+KO[id].t]);
+ if(gDone){const pod=podium(K).map(([p,k,id])=>[p,k,id?KO[id].l.replace(' posto','')+' · '+KO[id].t:'5ª del girone A']);
   $('tvFin').innerHTML=`<h3>Classifica finale</h3><div class="tvfin">${pod.map(([p,k,w])=>`<div class="${p<4?'m'+p:''}"><b>${p}°</b>${k?tnm(k,nm(k)):`<span class="wt">in attesa · ${w}</span>`}</div>`).join('')}</div>`;
   $('tvTabH').textContent='Classifiche dei gironi';
  }else{$('tvFin').innerHTML='';$('tvTabH').textContent='Classifiche dei gironi'}
@@ -467,9 +485,8 @@ function renderTV(st,K){
  const LV=LVT();$('tvTab').innerHTML=['A','B'].map(g=>`<table class="tvtab"><thead><tr><th>${g}</th><th class="n">Girone ${g}</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>DR</th><th>Pt</th></tr></thead><tbody>${
   st[g].map((x,i)=>`<tr class="${i<2?'q':''}"><td>${i+1}</td><td class="n">${tnm(x.k,nm(x.k))}${lvd(x.k,LV)}</td><td>${x.g}</td><td>${x.v}</td><td>${x.p}</td><td>${x.s}</td><td>${x.gf}</td><td>${x.gs}</td><td>${x.gf-x.gs>0?'+':''}${x.gf-x.gs}</td><td class="pts">${x.pt}</td></tr>`).join('')}</tbody></table>`).join('');
  $('tvPl').innerHTML=`${LV.size?'<i class="lvd"></i> in campo ora: la classifica conta già il punteggio in corso · ':''}Partite giocate ${Object.keys(G).filter(res).length} di ${Object.keys(G).length} · Le prime 2 di ogni girone (bordo giallo) vanno in semifinale`;
- const curT=ci>=0?slots[ci].t:null;
- $('tvAll').innerHTML=rows.map(r=>r.lunch?'<div class="alll">Pausa pranzo</div>':`<div class="allr${r.t===curT?' cur':''}"><b>${r.t}</b>${r.c.map(id=>{if(!id)return '<div class="allm"><span style="opacity:.45">Campo 2 libero</span></div>';const m=G[id],x=anyR(id),lv=live(id);const[w]=x&&!lv?winLose(id,m.h,m.a):[null];
-   return `<div class="allm"><span class="${w===m.h?'w':''}">${esc(nm(m.h))}</span><i class="${x?(lv?'lv':''):'no'}" data-tv="${id}">${x?x.h+'–'+x.a:'–'}</i><span class="${w===m.a?'w':''}">${esc(nm(m.a))}</span></div>`}).join('')}</div>`).join('');
+ $('tvAll').innerHTML=['A','B'].map(g=>`<div class="allh">Girone ${g} · Campo ${g==='A'?1:2}</div>`+GL.filter(m=>m.gr===g).map(m=>{const id=m.id,x=anyR(id),lv=live(id);const[w]=x&&!lv?winLose(id,m.h,m.a):[null];
+   return `<div class="allr1${nowIds.includes(id)?' cur':''}"><b>${m.t}</b><div class="allm"><span class="${w===m.h?'w':''}">${esc(nm(m.h))}</span><i class="${x?(lv?'lv':''):'no'}" data-tv="${id}">${x?x.h+'–'+x.a:'–'}</i><span class="${w===m.a?'w':''}">${esc(nm(m.a))}</span></div></div>`}).join('')).join('');
  for(const id in R){const k=JSON.stringify(R[id]);if(tvPrev[id]!==undefined&&tvPrev[id]!==k)document.querySelectorAll(`[data-tv="${id}"]`).forEach(e=>e.classList.add('flash'))}
  tvPrev=Object.fromEntries(Object.entries(R).map(([k,v])=>[k,JSON.stringify(v)]));
 }
