@@ -42,7 +42,7 @@ var (
 )
 
 var validMatch = func() map[string]bool {
-	m := map[string]bool{"sf1": true, "sf2": true, "f12": true, "f34": true}
+	m := map[string]bool{"sf1": true, "sf2": true, "f12": true, "f34": true, "t1": true, "t2": true, "t3": true}
 	for i := 1; i <= 21; i++ {
 		m[fmt.Sprintf("g%02d", i)] = true
 	}
