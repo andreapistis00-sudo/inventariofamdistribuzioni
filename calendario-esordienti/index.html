@@ -241,6 +241,10 @@ body.rgm #rg{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100v
 .nxc{opacity:.7;font-size:.8em}
 @media(max-width:640px){.m.free{display:none}}
 .otb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}.otb .lab{grid-column:1/-1}.otb input{font-size:20px;padding:0 6px}.otb .btn{padding:0 8px}.otb select{padding:0 4px}.err.ok{color:var(--win)}
+.grl{display:inline-block;margin-left:.45em;font:700 .7em/1.5 Nunito,sans-serif;padding:0 .45em;border-radius:.6em;background:light-dark(#e3eee0,#24402b);color:var(--pitch);vertical-align:.12em}
+.tvtab .grl{background:rgba(255,255,255,.18);color:#fff}
+.tvg:not(.gd) .tvtab{font-size:.74em}.tvg:not(.gd) .tvtab td{padding:.17em .3em}.tvg:not(.gd) .tvtab th{padding:.18em .3em}.tvtab+.tvtab{margin-top:.35em}
+.tvtab.gen thead th{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -374,7 +378,11 @@ function grpTable(g){
 const LVT=()=>new Set(Object.values(G).filter(m=>live(m.id)).flatMap(m=>[m.h,m.a]));
 const lvd=(k,L)=>L.has(k)?'<i class="lvd" title="In campo ora"></i>':'';
 const gDoneF=g=>Object.values(G).filter(m=>m.gr===g).every(m=>res(m.id));
-function table(){return{A:grpTable('A'),B:grpTable('B')}}
+function table(){const A=grpTable('A'),B=grpTable('B');
+ // Classifica generale: le squadre dei due gironi insieme (punti, differenza reti, gol fatti, gol subiti)
+ const GEN=[...A.map(x=>({...x,gr:'A'})),...B.map(x=>({...x,gr:'B'}))].sort((x,y)=>y.pt-x.pt||(y.gf-y.gs)-(x.gf-x.gs)||y.gf-x.gf||x.gs-y.gs||nm(x.k).localeCompare(nm(y.k)));
+ return{A,B,GEN}}
+const TBL={A:'Girone A',B:'Girone B',GEN:'Classifica generale (gironi uniti)'};
 function winLose(id,h,a){const r=res(id);if(!r||!h||!a)return[null,null];
  if(r.h!==r.a)return r.h>r.a?[h,a]:[a,h];
  if(num(r.ph)&&num(r.pa)&&r.ph!==r.pa)return r.ph>r.pa?[h,a]:[a,h];return[null,null]}
@@ -419,9 +427,9 @@ function render(){
  for(const id in R){const k=JSON.stringify(R[id]);if(prev[id]!==undefined&&prev[id]!==k){const e=document.querySelector(`[data-id="${id}"] .sc`);e&&e.classList.add('flash')}}
  prev=Object.fromEntries(Object.entries(R).map(([k,v])=>[k,JSON.stringify(v)]));
  const played=Object.keys(G).filter(res).length;
- const LV=LVT();$('tab').innerHTML=['A','B'].map(g=>`<h3 class="gh">Girone ${g}</h3><table><thead><tr><th>#</th><th class="n">Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>DR</th><th>Pt</th></tr></thead><tbody>${
-  st[g].map((s,i)=>`<tr class="${i<2?'q':''}"><td>${i+1}</td><td class="n">${tnm(s.k,nm(s.k))}${lvd(s.k,LV)}</td><td>${s.g}</td><td>${s.v}</td><td>${s.p}</td><td>${s.s}</td><td>${s.gf}</td><td>${s.gs}</td><td>${s.gf-s.gs>0?'+':''}${s.gf-s.gs}</td><td class="pts">${s.pt}</td></tr>`).join('')}</tbody></table>`).join('')+`
-  <p class="note">Partite giocate: ${played} di ${Object.keys(G).length}.</p>`;
+ const LV=LVT();$('tab').innerHTML=['A','B','GEN'].map(g=>`<h3 class="gh">${TBL[g]}</h3><table><thead><tr><th>#</th><th class="n">Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>DR</th><th>Pt</th></tr></thead><tbody>${
+  st[g].map((s,i)=>`<tr class="${g!=='GEN'&&i<2?'q':''}"><td>${i+1}</td><td class="n">${tnm(s.k,nm(s.k))}${g==='GEN'?`<small class="grl">${s.gr}</small>`:''}${lvd(s.k,LV)}</td><td>${s.g}</td><td>${s.v}</td><td>${s.p}</td><td>${s.s}</td><td>${s.gf}</td><td>${s.gs}</td><td>${s.gf-s.gs>0?'+':''}${s.gf-s.gs}</td><td class="pts">${s.pt}</td></tr>`).join('')}</tbody></table>`).join('')+`
+  <p class="note">Partite giocate: ${played} di ${Object.keys(G).length}. Nella classifica generale la lettera accanto al nome è il girone. Attenzione: le squadre del girone A giocano 4 partite, quelle del girone B 3.</p>`;
  const pod=podium(K);
  $('fin').innerHTML=`<table><tbody>${pod.map(([p,k])=>`<tr><td class="n" style="width:56px"><b>${p}°</b></td><td class="n">${k?tnm(k,nm(k)):'<span class="empty">da definire</span>'}</td></tr>`).join('')}</tbody></table>
   <p class="note">Ore 15:00 finale 5°/6° (terze dei gironi) sul Campo 1; sul Campo 2 triangolare 7°–9° (quarte dei gironi e 5ª del girone A: tre partite, contano punti, differenza reti, gol fatti, gol subiti, poi il piazzamento nel girone, senza rigori); ore 15:40 semifinali 1°A–2°B e 1°B–2°A; ore 16:20 finali 3°/4° e 1°/2°. Le squadre si compongono da sole a girone concluso; l'organizzatore può comunque sceglierle a mano. In caso di pareggio si tirano i rigori.</p>`;
@@ -507,8 +515,8 @@ function renderTV(st,K){
   $('tvTabH').textContent='Classifiche dei gironi';
  }else{$('tvFin').innerHTML='';$('tvTabH').textContent='Classifiche dei gironi'}
  document.querySelector('.tvg').classList.toggle('gd',gDone);
- const LV=LVT();$('tvTab').innerHTML=['A','B'].map(g=>`<table class="tvtab"><thead><tr><th>${g}</th><th class="n">Girone ${g}</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>DR</th><th>Pt</th></tr></thead><tbody>${
-  st[g].map((x,i)=>`<tr class="${i<2?'q':''}"><td>${i+1}</td><td class="n">${tnm(x.k,nm(x.k))}${lvd(x.k,LV)}</td><td>${x.g}</td><td>${x.v}</td><td>${x.p}</td><td>${x.s}</td><td>${x.gf}</td><td>${x.gs}</td><td>${x.gf-x.gs>0?'+':''}${x.gf-x.gs}</td><td class="pts">${x.pt}</td></tr>`).join('')}</tbody></table>`).join('');
+ const LV=LVT();$('tvTab').innerHTML=(gDone?['A','B']:['A','B','GEN']).map(g=>`<table class="tvtab${g==='GEN'?' gen':''}"><thead><tr><th>${g==='GEN'?'#':g}</th><th class="n">${g==='GEN'?'Generale (gironi uniti)':'Girone '+g}</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>DR</th><th>Pt</th></tr></thead><tbody>${
+  st[g].map((x,i)=>`<tr class="${g!=='GEN'&&i<2?'q':''}"><td>${i+1}</td><td class="n">${tnm(x.k,nm(x.k))}${g==='GEN'?`<small class="grl">${x.gr}</small>`:''}${lvd(x.k,LV)}</td><td>${x.g}</td><td>${x.v}</td><td>${x.p}</td><td>${x.s}</td><td>${x.gf}</td><td>${x.gs}</td><td>${x.gf-x.gs>0?'+':''}${x.gf-x.gs}</td><td class="pts">${x.pt}</td></tr>`).join('')}</tbody></table>`).join('');
  $('tvPl').innerHTML=`${LV.size?'<i class="lvd"></i> in campo ora: la classifica conta già il punteggio in corso · ':''}Partite giocate ${Object.keys(G).filter(res).length} di ${Object.keys(G).length} · Le prime 2 di ogni girone (bordo giallo) vanno in semifinale`;
  $('tvAll').innerHTML=['A','B'].map(g=>`<div class="allh">Girone ${g}</div>`+GL.filter(m=>m.gr===g).map(m=>{const id=m.id,x=anyR(id),lv=live(id);const[w]=x&&!lv?winLose(id,m.h,m.a):[null];
    return `<div class="allr1${nowIds.includes(id)?' cur':''}"><b>${m.t}</b><div class="allm"><span class="${w===m.h?'w':''}">${esc(nm(m.h))}</span><i class="${x?(lv?'lv':''):'no'}" data-tv="${id}">${x?x.h+'–'+x.a:'–'}</i><span class="${w===m.a?'w':''}">${esc(nm(m.a))}</span></div></div>`}).join('')).join('');
