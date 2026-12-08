@@ -318,7 +318,7 @@ body.rgm #rg{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100v
 const T={CA:'Cagliari Calcio',LA:'Lanusei',JE:'Jerzu',TO:'Tortolì',FS:'Futura Sales',PF:'Puri e Forti',CD:'Cardedu',TE:'Tertenia',AS:'Acc. Sarrabese'};
 const GR={A:['CA','LA','JE','TO','FS'],B:['PF','CD','TE','AS']};
 // Girone A: un campo, 5 squadre (una riposa a ogni turno). Girone B: campo 2.
-const SA=[['08:50','LA','TO'],['09:15','CA','FS'],['09:40','TO','CA'],['10:05','FS','JE'],['10:30','CA','LA'],['10:55','JE','TO'],['11:20','TO','FS'],['11:45','LA','JE'],['12:10','JE','CA'],['12:35','FS','LA']];
+const SA=[['08:50','LA','TO'],['09:30','CA','FS'],['09:40','TO','CA'],['10:05','FS','JE'],['10:30','CA','LA'],['10:55','JE','TO'],['11:20','TO','FS'],['11:45','LA','JE'],['12:10','JE','CA'],['12:35','FS','LA']];
 const SB=[['10:00','CD','TE'],['10:30','PF','AS'],['11:00','AS','TE'],['11:30','CD','PF'],['12:00','AS','CD'],['12:30','TE','PF']];
 const G={};
 SA.forEach(([t,h,a],i)=>{const id='a'+String(i+1).padStart(2,'0');G[id]={id,h,a,t,f:1,gr:'A'}});
