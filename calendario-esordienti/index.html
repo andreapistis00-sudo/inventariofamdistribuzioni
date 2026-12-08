@@ -432,7 +432,7 @@ function render(){
   <p class="note">Partite giocate: ${played} di ${Object.keys(G).length}. Nella classifica generale la lettera accanto al nome è il girone. Attenzione: le squadre del girone A giocano 4 partite, quelle del girone B 3.</p>`;
  const pod=podium(K);
  $('fin').innerHTML=`<table><tbody>${pod.map(([p,k])=>`<tr><td class="n" style="width:56px"><b>${p}°</b></td><td class="n">${k?tnm(k,nm(k)):'<span class="empty">da definire</span>'}</td></tr>`).join('')}</tbody></table>
-  <p class="note">Ore 15:00 finale 5°/6° (terze dei gironi) sul Campo 1; sul Campo 2 triangolare 7°–9° (quarte dei gironi e 5ª del girone A: tre partite, contano punti, differenza reti, gol fatti, gol subiti, poi il piazzamento nel girone, senza rigori); ore 15:40 semifinali 1°A–2°B e 1°B–2°A; ore 16:20 finali 3°/4° e 1°/2°. Le squadre si compongono da sole a girone concluso; l'organizzatore può comunque sceglierle a mano. In caso di pareggio si tirano i rigori.</p>`;
+  <p class="note">Ore 15:00 finale 5°/6° (terze dei gironi) sul Campo 1; sul Campo 2 triangolare 7°–9° (quarte dei gironi e 5ª del girone A: tre partite, contano punti, differenza reti, gol fatti, gol subiti, poi il piazzamento nel girone; in caso di pareggio si possono tirare i rigori); ore 15:40 semifinali 1°A–2°B e 1°B–2°A; ore 16:20 finali 3°/4° e 1°/2°. Le squadre si compongono da sole a girone concluso; l'organizzatore può comunque sceglierle a mano. In caso di pareggio si tirano i rigori.</p>`;
  $('sub').textContent=SUB||'Campo Lixius, Lanusei';
  renderTV(st,K);renderRG(K);tick();
 }
@@ -441,7 +441,7 @@ function openDlg(id){
  if(!canW)return;cur=id;const ko=KO[id],r=R[id]||{};
  const K=koTeams(table());const[h,a]=ko?K[id]:[G[id].h,G[id].a];
  $('dTitle').textContent=ko?`${ko.l} · ${ko.t} · Campo ${ko.f}`:`${G[id].t} · Campo ${G[id].f} · Girone ${G[id].gr}`;
- $('teamPick').hidden=!ko;$('penBox').hidden=!ko||!!ko.tri;
+ $('teamPick').hidden=!ko;$('penBox').hidden=!ko;
  if(ko){const opt=v=>'<option value="">Da definire</option>'+Object.keys(T).map(k=>`<option value="${k}"${k===v?' selected':''}>${esc(T[k])}</option>`).join('');
   $('selH').innerHTML=opt(h);$('selA').innerHTML=opt(a)}
  const lbl=()=>{$('lH').textContent=nm(ko?$('selH').value:h)||'Casa';$('lA').textContent=nm(ko?$('selA').value:a)||'Ospite'};lbl();
@@ -456,7 +456,7 @@ async function save(del,fin){
  if(!del){const h=iv($('gH')),a=iv($('gA'));
   if(!num(h)||!num(a)){$('err').textContent='Inserisci entrambi i gol (0–99).';return}
   d={h,a,fin:!!fin,at:Date.now()};
-  if(ko){const ph=iv($('pH')),pa=iv($('pA'));if(h===a&&num(ph)&&num(pa)){d.ph=ph;d.pa=pa;if(!ko.tri&&(pk.h.length||pk.a.length)){d.kh=pk.h;d.ka=pk.a}}
+  if(ko){const ph=iv($('pH')),pa=iv($('pA'));if(h===a&&num(ph)&&num(pa)){d.ph=ph;d.pa=pa;if(pk.h.length||pk.a.length){d.kh=pk.h;d.ka=pk.a}}
    if($('selH').value)d.th=$('selH').value;if($('selA').value)d.ta=$('selA').value}}
  else if(ko&&($('selH').value||$('selA').value)){d={at:Date.now()};if($('selH').value)d.th=$('selH').value;if($('selA').value)d.ta=$('selA').value}
  $('err').classList.remove('ok'); $('sav').disabled=$('savL').disabled=true;
@@ -504,7 +504,7 @@ function renderTV(st,K){
   const nx=open.filter(m=>!nowIds.includes(m.id)).slice(0,2);
   $('tvNext').innerHTML=nx.length?nx.map(m=>{const[h,a]=teamsOf(m.id,K);return `<div class="nxr"><b>${esc(m.t)}</b><span>${esc(lab2(m.id,h,0))} – ${esc(lab2(m.id,a,1))} <small class="nxc">Campo ${m.f}</small></span></div>`}).join(''):'<div class="nxr"><b>—</b><span>Ultime partite in corso</span></div>';
  }
- const tri=`<div class="kor trk"><span class="lb">Triangolare 7°–9° posto · Campo ${KO.t1.f}</span>${TRI.map(id=>{const[h,a]=K[id],r=res(id);return `<span class="${h&&a?'':'ph'}">${esc(KO[id].t)} ${esc(lab2(id,h,0))} – ${esc(lab2(id,a,1))}</span><i class="${r?'':'no'}">${r?r.h+'–'+r.a:'–'}</i>`}).join('')}</div>`;
+ const tri=`<div class="kor trk"><span class="lb">Triangolare 7°–9° posto · Campo ${KO.t1.f}</span>${TRI.map(id=>{const[h,a]=K[id],r=res(id);return `<span class="${h&&a?'':'ph'}">${esc(KO[id].t)} ${esc(lab2(id,h,0))} – ${esc(lab2(id,a,1))}</span><i class="${r?'':'no'}">${r?r.h+'–'+r.a+(num(r.ph)&&num(r.pa)?` (${r.ph}–${r.pa})`:''):'–'}</i>`}).join('')}</div>`;
  $('tvKo').innerHTML=['f56'].map(id=>{const[h,a]=K[id],r=res(id),[w]=winLose(id,h,a);
   return `<div class="kor"><span class="lb">${esc(KO[id].l)} · ${KO[id].t}</span><span class="${h?'':'ph'}">${w&&w===h?'✓ ':''}${tnm(h,lab2(id,h,0))}</span><i class="${r?'':'no'}">${r?r.h:'–'}${r&&num(r.ph)?` (${r.ph})`:''}</i><span class="${a?'':'ph'}">${w&&w===a?'✓ ':''}${tnm(a,lab2(id,a,1))}</span><i class="${r?'':'no'}">${r?r.a:'–'}${r&&num(r.pa)?` (${r.pa})`:''}</i></div>`}).join('');
  $('tvKo').innerHTML+=tri+['sf1','sf2','f34','f12'].map(id=>{const[h,a]=K[id],r=res(id),[w]=winLose(id,h,a);
