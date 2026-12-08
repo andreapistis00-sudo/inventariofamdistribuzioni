@@ -398,7 +398,7 @@ function koTeams(st){
 function triRank(K){
  const ks=[...new Set(TRI.flatMap(id=>K[id]).filter(Boolean))];if(ks.length!==3||!TRI.some(id=>anyR(id)))return null;
  const s={};ks.forEach(k=>s[k]={k,pt:0,gf:0,gs:0});
- for(const id of TRI){const[h,a]=K[id],r=anyR(id);if(!r)continue;if(!s[h]||!s[a])return null;s[h].gf+=r.h;s[h].gs+=r.a;s[a].gf+=r.a;s[a].gs+=r.h;if(r.h>r.a)s[h].pt+=3;else if(r.h<r.a)s[a].pt+=3;else if(num(r.ph)&&num(r.pa)&&r.ph!==r.pa)s[r.ph>r.pa?h:a].pt+=3;else{s[h].pt++;s[a].pt++}}
+ for(const id of TRI){const[h,a]=K[id],r=anyR(id);if(!r)continue;if(!s[h]||!s[a])return null;s[h].gf+=r.h;s[h].gs+=r.a;s[a].gf+=r.a;s[a].gs+=r.h;if(r.h>r.a)s[h].pt+=3;else if(r.h<r.a)s[a].pt+=3;else if(num(r.ph)&&num(r.pa)&&r.ph!==r.pa){s[r.ph>r.pa?h:a].pt+=2;s[r.ph>r.pa?a:h].pt+=1}else{s[h].pt++;s[a].pt++}}
  const st=table(),gp=k=>{for(const g of['A','B']){const i=st[g].findIndex(x=>x.k===k);if(i>=0)return i}return 9};
  return Object.values(s).sort((x,y)=>y.pt-x.pt||(y.gf-y.gs)-(x.gf-x.gs)||y.gf-x.gf||x.gs-y.gs||gp(x.k)-gp(y.k)||nm(x.k).localeCompare(nm(y.k))).map(x=>x.k)}
 const podium=K=>{const w=id=>winLose(id,...K[id]);const a=w('f12'),b=w('f34'),c=w('f56'),tr=triRank(K)||[];
@@ -432,7 +432,7 @@ function render(){
   <p class="note">Partite giocate: ${played} di ${Object.keys(G).length}. Nella classifica generale la lettera accanto al nome è il girone. Attenzione: le squadre del girone A giocano 4 partite, quelle del girone B 3.</p>`;
  const pod=podium(K);
  $('fin').innerHTML=`<table><tbody>${pod.map(([p,k])=>`<tr><td class="n" style="width:56px"><b>${p}°</b></td><td class="n">${k?tnm(k,nm(k)):'<span class="empty">da definire</span>'}</td></tr>`).join('')}</tbody></table>
-  <p class="note">Ore 15:00 finale 5°/6° (terze dei gironi) sul Campo 1; sul Campo 2 triangolare 7°–9° (quarte dei gironi e 5ª del girone A: tre partite, contano punti, differenza reti, gol fatti, gol subiti, poi il piazzamento nel girone; in caso di pareggio si possono tirare i rigori); ore 15:40 semifinali 1°A–2°B e 1°B–2°A; ore 16:20 finali 3°/4° e 1°/2°. Le squadre si compongono da sole a girone concluso; l'organizzatore può comunque sceglierle a mano. In caso di pareggio si tirano i rigori.</p>`;
+  <p class="note">Ore 15:00 finale 5°/6° (terze dei gironi) sul Campo 1; sul Campo 2 triangolare 7°–9° (quarte dei gironi e 5ª del girone A: tre partite, contano punti, differenza reti, gol fatti, gol subiti, poi il piazzamento nel girone; in caso di pareggio si tirano i rigori: 2 punti a chi vince, 1 a chi perde); ore 15:40 semifinali 1°A–2°B e 1°B–2°A; ore 16:20 finali 3°/4° e 1°/2°. Le squadre si compongono da sole a girone concluso; l'organizzatore può comunque sceglierle a mano. In caso di pareggio si tirano i rigori.</p>`;
  $('sub').textContent=SUB||'Campo Lixius, Lanusei';
  renderTV(st,K);renderRG(K);tick();
 }
