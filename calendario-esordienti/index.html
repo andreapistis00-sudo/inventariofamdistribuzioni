@@ -396,9 +396,9 @@ function koTeams(st){
  K.f12=o('f12',w1[0],w2[0]);K.f34=o('f34',w1[1],w2[1]);return K}
 // Triangolare 7°-9°: punti, differenza reti, gol fatti, gol subiti, poi piazzamento nel girone
 function triRank(K){
- const ks=[...new Set(TRI.flatMap(id=>K[id]).filter(Boolean))];if(ks.length!==3||!TRI.every(id=>res(id)))return null;
+ const ks=[...new Set(TRI.flatMap(id=>K[id]).filter(Boolean))];if(ks.length!==3||!TRI.some(id=>anyR(id)))return null;
  const s={};ks.forEach(k=>s[k]={k,pt:0,gf:0,gs:0});
- for(const id of TRI){const[h,a]=K[id],r=res(id);if(!s[h]||!s[a])return null;s[h].gf+=r.h;s[h].gs+=r.a;s[a].gf+=r.a;s[a].gs+=r.h;if(r.h>r.a)s[h].pt+=3;else if(r.h<r.a)s[a].pt+=3;else{s[h].pt++;s[a].pt++}}
+ for(const id of TRI){const[h,a]=K[id],r=anyR(id);if(!r)continue;if(!s[h]||!s[a])return null;s[h].gf+=r.h;s[h].gs+=r.a;s[a].gf+=r.a;s[a].gs+=r.h;if(r.h>r.a)s[h].pt+=3;else if(r.h<r.a)s[a].pt+=3;else{s[h].pt++;s[a].pt++}}
  const st=table(),gp=k=>{for(const g of['A','B']){const i=st[g].findIndex(x=>x.k===k);if(i>=0)return i}return 9};
  return Object.values(s).sort((x,y)=>y.pt-x.pt||(y.gf-y.gs)-(x.gf-x.gs)||y.gf-x.gf||x.gs-y.gs||gp(x.k)-gp(y.k)||nm(x.k).localeCompare(nm(y.k))).map(x=>x.k)}
 const podium=K=>{const w=id=>winLose(id,...K[id]);const a=w('f12'),b=w('f34'),c=w('f56'),tr=triRank(K)||[];
