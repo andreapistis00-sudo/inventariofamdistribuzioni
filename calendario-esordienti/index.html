@@ -240,7 +240,7 @@ body.rgm #rg{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100v
 .allr1.cur{background:rgba(255,194,58,.25);outline:2px solid var(--acc)}.allr1>b{font:700 1.05em Fredoka,sans-serif;color:var(--acc)}
 .nxc{opacity:.7;font-size:.8em}
 @media(max-width:640px){.m.free{display:none}}
-.otb{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto;gap:8px;align-items:center}.otb .lab{grid-column:1/-1}.otb input{font-size:20px;padding:0 6px}.otb .btn{padding:0 10px}.err.ok{color:var(--win)}
+.otb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}.otb .lab{grid-column:1/-1}.otb input{font-size:20px;padding:0 6px}.otb .btn{padding:0 8px}.otb select{padding:0 4px}.err.ok{color:var(--win)}
 </style>
 </head>
 <body>
@@ -291,7 +291,7 @@ body.rgm #rg{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100v
  <div class="dh" id="dTitle">Risultato</div>
  <div class="db">
   <p id="dlgSt"></p>
-  <div class="otb"><label for="oT" class="lab">Orario della partita</label><input id="oT" type="time" step="300"><button type="button" class="btn" id="oSav">Cambia</button><button type="button" class="btn" id="oRs" title="Torna all'orario del calendario">↺</button></div>
+  <div class="otb"><span class="lab">Orario e campo della partita</span><input id="oT" type="time" step="300" aria-label="Orario"><select id="oF" aria-label="Campo"><option value="1">Campo 1</option><option value="2">Campo 2</option></select><button type="button" class="btn" id="oSav">Salva modifica</button><button type="button" class="btn" id="oRs" title="Torna a orario e campo del calendario">↺ Originale</button></div>
   <div class="tmb"><div class="tmr2"><span class="lab">Tempo di gioco<br>(si vede sulle TV)</span><span class="tmbig" id="tmBig" data-tm=""></span></div>
    <div class="tmbt"><button type="button" class="btn p" id="tmGo">▶ Avvia</button><button type="button" class="btn" id="tmH2">2° tempo</button><button type="button" class="btn" id="tmRs">Azzera</button></div></div>
   <div id="teamPick" hidden class="sr" style="grid-template-columns:1fr 1fr"><select id="selH" aria-label="Squadra di casa"></select><select id="selA" aria-label="Squadra ospite"></select></div>
@@ -329,13 +329,14 @@ const RIP=['JE','JE','LA','LA','FS','FS','CA','CA','TO','TO'];SA.forEach((x,i)=>
 const tmn=t=>{const[h,m]=t.split(':');return +h*60+ +m};
 let GL=Object.values(G).sort((x,y)=>tmn(x.t)-tmn(y.t)||x.f-y.f);
 let rows=[...new Set(GL.map(m=>m.t))].map(t=>({t,c:[1,2].map(f=>{const m=GL.find(x=>x.t===t&&x.f===f);return m?m.id:null})})).concat([{t:'13:00',lunch:1}]);
-const KO={f56:{t:'15:00',f:1,l:'Finale 5° / 6° posto'},f78:{t:'15:00',f:1,l:'Finale 7° / 8° posto'},sf1:{t:'15:40',f:1,l:'Semifinale 1°A vs 2°B'},sf2:{t:'15:40',f:1,l:'Semifinale 1°B vs 2°A'},f34:{t:'16:20',f:1,l:'Finale 3° / 4° posto'},f12:{t:'16:20',f:1,l:'Finale 1° / 2° posto'}};
+const KO={f56:{t:'15:00',f:1,l:'Finale 5° / 6° posto'},f78:{t:'15:00',f:2,l:'Finale 7° / 8° posto'},sf1:{t:'15:40',f:1,l:'Semifinale 1°A vs 2°B'},sf2:{t:'15:40',f:2,l:'Semifinale 1°B vs 2°A'},f34:{t:'16:20',f:1,l:'Finale 3° / 4° posto'},f12:{t:'16:20',f:2,l:'Finale 1° / 2° posto'}};
 let KT=['15:00','15:40','16:20'];
 // Orari modificabili dall'organizzatore (collezione "orari")
-let OV={};const T0={};for(const id in G)T0[id]=G[id].t;for(const id in KO)T0[id]=KO[id].t;
+let OV={};const T0={},F0={};for(const id in G){T0[id]=G[id].t;F0[id]=G[id].f}for(const id in KO){T0[id]=KO[id].t;F0[id]=KO[id].f}
+const okF=v=>v===1||v===2;
 const okT=v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
 function rebuild(){
- for(const id in G)G[id].t=okT(OV[id])?OV[id]:T0[id];for(const id in KO)KO[id].t=okT(OV[id])?OV[id]:T0[id];
+ for(const X of [G,KO])for(const id in X){const o=OV[id]||{};X[id].t=okT(o.t)?o.t:T0[id];X[id].f=okF(o.f)?o.f:F0[id]}
  GL=Object.values(G).sort((x,y)=>tmn(x.t)-tmn(y.t)||x.f-y.f);
  rows=[];for(const t of [...new Set(GL.map(m=>m.t))]){const c1=GL.filter(x=>x.t===t&&x.f===1),c2=GL.filter(x=>x.t===t&&x.f===2);
   for(let i=0;i<Math.max(c1.length,c2.length);i++)rows.push({t,c:[c1[i]?c1[i].id:null,c2[i]?c2[i].id:null]})}
@@ -400,10 +401,12 @@ function cell(id,h,a,f,ko){
 let prev={};
 function render(){
  const st=table(),K=koTeams(st);
- let h='<div class="hd"><div>Ora</div><div>Campo 1 · Girone A</div><div>Campo 2 · Girone B</div></div>';
+ let h='<div class="hd"><div>Ora</div><div>Campo 1</div><div>Campo 2</div></div>';
  h+=rows.map(r=>r.lunch?`<div class="row lunch"><div class="t">${r.t}</div><div class="m">Pausa pranzo</div></div>`:
   `<div class="row"><div class="t">${r.t}</div>${r.c.map((id,i)=>id?cell(id,G[id].h,G[id].a,i+1):`<div class="m free" data-c="Campo ${i+1}"><span class="empty">—</span></div>`).join('')}</div>`).join('');
- h+=KT.map(t=>`<div class="row ko"><div class="t">${t}</div>${Object.keys(KO).filter(k=>KO[k].t===t).map(k=>cell(k,...K[k],KO[k].f,k)).join('')}</div>`).join('');
+ const KOO=['f56','f78','sf1','sf2','f34','f12'];
+ h+=KT.map(t=>{const c1=KOO.filter(k=>KO[k].t===t&&KO[k].f===1),c2=KOO.filter(k=>KO[k].t===t&&KO[k].f===2);let o='';
+  for(let i=0;i<Math.max(c1.length,c2.length);i++)o+=`<div class="row ko"><div class="t">${t}</div>${[c1[i],c2[i]].map((k,j)=>k?cell(k,...K[k],j+1,k):`<div class="m free" data-c="Campo ${j+1}"><span class="empty">—</span></div>`).join('')}</div>`;return o}).join('');
  $('sched').innerHTML=h;
  for(const id in R){const k=JSON.stringify(R[id]);if(prev[id]!==undefined&&prev[id]!==k){const e=document.querySelector(`[data-id="${id}"] .sc`);e&&e.classList.add('flash')}}
  prev=Object.fromEntries(Object.entries(R).map(([k,v])=>[k,JSON.stringify(v)]));
@@ -421,7 +424,7 @@ function render(){
 function openDlg(id){
  if(!canW)return;cur=id;const ko=KO[id],r=R[id]||{};
  const K=koTeams(table());const[h,a]=ko?K[id]:[G[id].h,G[id].a];
- $('dTitle').textContent=ko?`${ko.l} · ${ko.t}`:`${G[id].t} · Campo ${G[id].f} · Girone ${G[id].gr}`;
+ $('dTitle').textContent=ko?`${ko.l} · ${ko.t} · Campo ${ko.f}`:`${G[id].t} · Campo ${G[id].f} · Girone ${G[id].gr}`;
  $('teamPick').hidden=!ko;$('penBox').hidden=!ko;
  if(ko){const opt=v=>'<option value="">Da definire</option>'+Object.keys(T).map(k=>`<option value="${k}"${k===v?' selected':''}>${esc(T[k])}</option>`).join('');
   $('selH').innerHTML=opt(h);$('selA').innerHTML=opt(a)}
@@ -429,7 +432,7 @@ function openDlg(id){
  $('selH').onchange=$('selA').onchange=lbl;
  $('gH').value=num(r.h)?r.h:0;$('gA').value=num(r.a)?r.a:0;$('dlgSt').textContent=r.fin===false?'Partita in corso (LIVE)':num(r.h)?'Partita finita':'Partita non iniziata';$('pH').value=num(r.ph)?r.ph:'';$('pA').value=num(r.pa)?r.pa:'';
  pk={h:kicks(r.kh),a:kicks(r.ka),st:[]};pkShow();$('tmBig').dataset.tm=id;
- $('err').classList.remove('ok');$('oT').value=(ko?KO[id]:G[id]).t;$('oRs').hidden=!okT(OV[id]);$('err').textContent='';$('dlg').showModal();tick();$('gH').focus();
+ $('err').classList.remove('ok');$('oT').value=(ko?KO[id]:G[id]).t;$('oF').value=String((ko?KO[id]:G[id]).f);$('oRs').hidden=!OV[id];$('err').textContent='';$('dlg').showModal();tick();$('gH').focus();
 }
 const iv=e=>{const v=e.value.trim();return v===''?null:parseInt(v,10)};
 async function save(del,fin){
@@ -500,7 +503,7 @@ function renderTV(st,K){
  const LV=LVT();$('tvTab').innerHTML=['A','B'].map(g=>`<table class="tvtab"><thead><tr><th>${g}</th><th class="n">Girone ${g}</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>DR</th><th>Pt</th></tr></thead><tbody>${
   st[g].map((x,i)=>`<tr class="${i<2?'q':''}"><td>${i+1}</td><td class="n">${tnm(x.k,nm(x.k))}${lvd(x.k,LV)}</td><td>${x.g}</td><td>${x.v}</td><td>${x.p}</td><td>${x.s}</td><td>${x.gf}</td><td>${x.gs}</td><td>${x.gf-x.gs>0?'+':''}${x.gf-x.gs}</td><td class="pts">${x.pt}</td></tr>`).join('')}</tbody></table>`).join('');
  $('tvPl').innerHTML=`${LV.size?'<i class="lvd"></i> in campo ora: la classifica conta già il punteggio in corso · ':''}Partite giocate ${Object.keys(G).filter(res).length} di ${Object.keys(G).length} · Le prime 2 di ogni girone (bordo giallo) vanno in semifinale`;
- $('tvAll').innerHTML=['A','B'].map(g=>`<div class="allh">Girone ${g} · Campo ${g==='A'?1:2}</div>`+GL.filter(m=>m.gr===g).map(m=>{const id=m.id,x=anyR(id),lv=live(id);const[w]=x&&!lv?winLose(id,m.h,m.a):[null];
+ $('tvAll').innerHTML=['A','B'].map(g=>`<div class="allh">Girone ${g}</div>`+GL.filter(m=>m.gr===g).map(m=>{const id=m.id,x=anyR(id),lv=live(id);const[w]=x&&!lv?winLose(id,m.h,m.a):[null];
    return `<div class="allr1${nowIds.includes(id)?' cur':''}"><b>${m.t}</b><div class="allm"><span class="${w===m.h?'w':''}">${esc(nm(m.h))}</span><i class="${x?(lv?'lv':''):'no'}" data-tv="${id}">${x?x.h+'–'+x.a:'–'}</i><span class="${w===m.a?'w':''}">${esc(nm(m.a))}</span></div></div>`}).join('')).join('');
  for(const id in R){const k=JSON.stringify(R[id]);if(tvPrev[id]!==undefined&&tvPrev[id]!==k)document.querySelectorAll(`[data-tv="${id}"]`).forEach(e=>e.classList.add('flash'))}
  tvPrev=Object.fromEntries(Object.entries(R).map(([k,v])=>[k,JSON.stringify(v)]));
@@ -541,12 +544,15 @@ $('tmRs').onclick=()=>{if(!rsArm){rsArm=1;$('tmRs').textContent='Sicuro? Tocca a
 const saveTmc=async()=>{const m=parseInt($('tmMin').value,10);const d={mode:$('tmMode').value==='up'?'up':'down',min:m>0&&m<=45?m:10};
  TMC=d;tick();try{await db.doc('info/timer').set(d)}catch(e){$('stat').textContent='Impostazione del tempo non salvata: riprova.'}};
 $('tmMode').onchange=saveTmc;$('tmMin').onchange=saveTmc;
-const setOrario=async v=>{const id=cur;$('err').classList.remove('ok');if(v!==null&&!okT(v)){$('err').textContent='Scrivi un orario valido, es. 09:45.';return}
- const old=OV[id];if(v===null||v===T0[id])delete OV[id];else OV[id]=v;rebuild();render();
- try{const ref=db.doc('orari/'+id);await(OV[id]?ref.set({t:OV[id]}):ref.delete());
-  const k=KO[id];$('dTitle').textContent=k?`${k.l} · ${k.t}`:`${G[id].t} · Campo ${G[id].f} · Girone ${G[id].gr}`;$('oT').value=(k||G[id]).t;$('oRs').hidden=!OV[id];$('err').textContent='Orario aggiornato ✓';$('err').classList.add('ok')}
- catch(e){if(old)OV[id]=old;else delete OV[id];rebuild();render();$('err').textContent='Orario non salvato: controlla la connessione.'}};
-$('oSav').onclick=()=>setOrario($('oT').value);$('oRs').onclick=()=>setOrario(null);
+const setOrario=async reset=>{const id=cur;$('err').classList.remove('ok');const t=$('oT').value,f=+$('oF').value;
+ if(!reset&&!okT(t)){$('err').textContent='Scrivi un orario valido, es. 09:45.';return}
+ const old=OV[id];const o={};if(!reset){if(t!==T0[id])o.t=t;if(f!==F0[id])o.f=f}
+ if(Object.keys(o).length)OV[id]=o;else delete OV[id];rebuild();render();
+ try{const ref=db.doc('orari/'+id);await(OV[id]?ref.set(OV[id]):ref.delete());
+  const k=KO[id],m=k||G[id];$('dTitle').textContent=k?`${k.l} · ${k.t} · Campo ${k.f}`:`${G[id].t} · Campo ${G[id].f} · Girone ${G[id].gr}`;$('oT').value=m.t;$('oF').value=String(m.f);$('oRs').hidden=!OV[id];
+  $('err').textContent=reset?'Tornata a orario e campo del calendario ✓':'Orario e campo aggiornati ✓';$('err').classList.add('ok')}
+ catch(e){if(old)OV[id]=old;else delete OV[id];rebuild();render();$('err').textContent='Modifica non salvata: controlla la connessione.'}};
+$('oSav').onclick=()=>setOrario(false);$('oRs').onclick=()=>setOrario(true);
 const writeRes=(id,d)=>{const ref=db.doc('results/'+id);return d?ref.set(d):ref.delete()};
 // ===== Rigori in diretta =====
 const kicks=v=>Array.isArray(v)?v.filter(x=>x===0||x===1).slice(0,40):[];
@@ -604,7 +610,7 @@ route();render();
   if(!s.metadata.fromCache){clearTimeout(tm);status('Risultati in diretta',1)}
   render()},e=>{clearTimeout(tm);status('Aggiornamento interrotto: ricarica la pagina')});
  db.collection('timers').onSnapshot(s=>{TM={};s.docs.forEach(d=>{if(d.exists)TM[d.id]=d.data()});tick()},()=>{});
- db.collection('orari').onSnapshot(s=>{OV={};s.docs.forEach(d=>{if(d.exists&&okT(d.data().t))OV[d.id]=d.data().t});rebuild();render()},()=>{});
+ db.collection('orari').onSnapshot(s=>{OV={};s.docs.forEach(d=>{if(!d.exists)return;const v=d.data()||{},o={};if(okT(v.t))o.t=v.t;if(okF(v.f))o.f=v.f;if(Object.keys(o).length)OV[d.id]=o});rebuild();render()},()=>{});
  db.doc('info/timer').onSnapshot(d=>{const v=d.exists?d.data():{};TMC={mode:v.mode==='up'?'up':'down',min:+v.min||10};$('tmMode').value=TMC.mode;$('tmMin').value=TMC.min;tick()},()=>{});
  db.doc('info/evento').onSnapshot(d=>{SUB=d.exists&&typeof d.data().sub==='string'?d.data().sub:'';render()},()=>{});
 })();
