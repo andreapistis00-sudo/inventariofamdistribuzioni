@@ -228,7 +228,7 @@ body.rgm #rg{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100v
 .tmb{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px}
 .tmr2{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .tmbig{font:700 30px/1 Fredoka,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tmbt{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}.tmbt .btn{padding:0 6px;white-space:nowrap;font-size:15px}
+.tmbt{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}.tmbt .btn{padding:0 6px;white-space:nowrap;font-size:15px;overflow:hidden;text-overflow:ellipsis}
 .tmr{font:700 1.3em/1 Fredoka,sans-serif;color:#13261a;font-variant-numeric:tabular-nums;margin-left:.35em}
 .tmr.over,.tmbig.over{color:#c62828}
 @media(prefers-reduced-motion:no-preference){.over{animation:lp 1s infinite}}
@@ -520,9 +520,11 @@ $('tmGo').onclick=async()=>{const id=cur,t=TM[id];
  await writeTm(id,{half:tmHalf(t),run:true,t0:Date.now(),el:+(t&&t.el)||0});
  if(!anyR(id)){try{await writeRes(id,{h:0,a:0,fin:false,at:Date.now()});$('dlgSt').textContent='Partita in corso (LIVE)'}catch(e){}}};
 $('tmH2').onclick=()=>writeTm(cur,{half:2,run:false,el:0});
-$('tmRs').onclick=()=>{if(confirm('Azzerare il tempo di questa partita?'))writeTm(cur,null)};
+let rsArm=0,rsT=null;
+$('tmRs').onclick=()=>{if(!rsArm){rsArm=1;$('tmRs').textContent='Sicuro? Tocca ancora';clearTimeout(rsT);rsT=setTimeout(()=>{rsArm=0;$('tmRs').textContent='Azzera'},3000);return}
+ rsArm=0;clearTimeout(rsT);$('tmRs').textContent='Azzera';writeTm(cur,null)};
 const saveTmc=async()=>{const m=parseInt($('tmMin').value,10);const d={mode:$('tmMode').value==='up'?'up':'down',min:m>0&&m<=45?m:10};
- TMC=d;tick();try{await db.doc('info/timer').set(d)}catch(e){alert('Impostazione del tempo non salvata.')}};
+ TMC=d;tick();try{await db.doc('info/timer').set(d)}catch(e){$('stat').textContent='Impostazione del tempo non salvata: riprova.'}};
 $('tmMode').onchange=saveTmc;$('tmMin').onchange=saveTmc;
 const writeRes=(id,d)=>{const ref=db.doc('results/'+id);return d?ref.set(d):ref.delete()};
 // ===== Rigori in diretta =====
